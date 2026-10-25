@@ -30,8 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Handles reservation state changes, including confirming holds and issuing
- * tickets.
+ * Handles reservation state changes, including confirming holds and issuing tickets.
  */
 @Service
 public class ReservationService {
@@ -111,15 +110,12 @@ public class ReservationService {
   }
 
   /**
-   * Confirms a held reservation and issues one ticket per reserved seat. The
-   * reservation row is locked for the whole transaction, so concurrent
-   * confirmations cannot issue tickets twice.
+   * Confirms a held reservation and issues one ticket per reserved seat. The reservation row is
+   * locked for the whole transaction, so concurrent confirmations cannot issue tickets twice.
    *
-   * <p>A hold past its expiry is marked EXPIRED and its tickets go back into
-   * inventory before the request is rejected; that change is committed even
-   * though the request fails.
-   * Repeating a successful confirmation with the same idempotency key returns the
-   * original result.
+   * <p>A hold past its expiry is marked EXPIRED and its tickets go back into inventory before the
+   * request is rejected; that change is committed even though the request fails. Repeating a
+   * successful confirmation with the same idempotency key returns the original result.
    */
   @Transactional(noRollbackFor = ReservationConfirmationException.class)
   public ConfirmReservationResponse confirmReservation(
@@ -193,9 +189,8 @@ public class ReservationService {
   /**
    * Cancels a held reservation and returns its tickets to inventory.
    *
-   * <p>Only HELD reservations can be cancelled. The reservation row is locked for
-   * the whole transaction so concurrent cancellations cannot release tickets more
-   * than once.
+   * <p>Only HELD reservations can be cancelled. The reservation row is locked for the whole
+   * transaction so concurrent cancellations cannot release tickets more than once.
    */
   @Transactional
   public CancelReservationResponse cancelReservation(
@@ -273,8 +268,7 @@ public class ReservationService {
   }
 
   /**
-   * Converts a confirmed reservation and its tickets into the public API
-   * response.
+   * Converts a confirmed reservation and its tickets into the public API response.
    */
   private ConfirmReservationResponse toResponse(
       ReservationEntity reservation, List<TicketEntity> tickets) {
