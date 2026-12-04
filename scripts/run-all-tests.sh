@@ -4,8 +4,9 @@
 #
 #   Stage 1  Gradle: JUnit/Mockito unit tests, REST Assured API tests, JaCoCo
 #            coverage minimum, Checkstyle, and SpotBugs (./gradlew clean check).
-#   Stage 2  Live API tests: starts PostgreSQL and the service, loads seed.sql,
-#            and runs the Postman collection with Newman.
+#   Stage 2  Live tests: starts PostgreSQL and the service, loads seed.sql, runs the
+#            Postman collection with Newman, then the client end-to-end tests
+#            (clients/e2e, see docs/E2E_CHECKLIST.md).
 #   Stage 3  Copies all reports to reports/ and writes reports/summary.txt.
 #
 # Usage: bash scripts/run-all-tests.sh [--skip-live]
@@ -134,13 +135,19 @@ run_live_tests() {
   }
 
   mkdir -p "$REPORTS_DIR/postman"
-  if npx --yes "newman@$NEWMAN_VERSION" run "$COLLECTION" \
+  if ! npx --yes "newman@$NEWMAN_VERSION" run "$COLLECTION" \
     --env-var "baseUrl=http://localhost:$APP_PORT" \
     --reporters cli,junit \
     --reporter-junit-export "$NEWMAN_REPORT"; then
+    live_failure "Newman failed. See its output above for installation, connection, or assertion errors."
+    return 1
+  fi
+
+  # Client end-to-end tests (added in iteration 2; AI Generated with Claude Code).
+  if ./gradlew --console=plain -p clients :e2e:test "-Pe2e.baseUrl=http://localhost:$APP_PORT"; then
     return 0
   fi
-  live_failure "Newman failed. See its output above for installation, connection, or assertion errors."
+  live_failure "Client end-to-end tests failed. See clients/e2e/build/reports/tests/test/index.html."
 }
 
 # An earlier successful run must not appear as this run's live-test results.
@@ -169,6 +176,11 @@ copy_report build/reports/jacoco/test/html "$REPORTS_DIR/coverage"
 copy_report build/reports/jacoco/test/jacocoTestReport.xml "$REPORTS_DIR/coverage/jacoco.xml"
 copy_report build/reports/checkstyle "$REPORTS_DIR/checkstyle"
 copy_report build/reports/spotbugs "$REPORTS_DIR/spotbugs"
+copy_report build/reports/pmd "$REPORTS_DIR/pmd"
+copy_report clients/e2e/build/reports/tests/test "$REPORTS_DIR/e2e/html"
+if compgen -G "clients/e2e/build/test-results/test/*.xml" >/dev/null; then
+  cp clients/e2e/build/test-results/test/*.xml "$REPORTS_DIR/e2e/"
+fi
 
 # Prints "covered/total (percent%)" for a JaCoCo counter type, e.g. LINE or BRANCH.
 coverage() {
@@ -201,7 +213,7 @@ junit_totals() {
   echo "Generated: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
   echo "Commit:    $(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
   echo
-  echo "Gradle checks (unit + REST Assured API tests, coverage, Checkstyle, SpotBugs): $gradle_status"
+  echo "Gradle checks (unit, class, integration, API tests, coverage, Checkstyle, SpotBugs, PMD): $gradle_status"
   echo "  JUnit results:   $(junit_totals build/test-results/test/*.xml)"
   echo "  Line coverage:   $(coverage LINE)"
   echo "  Branch coverage: $(coverage BRANCH)"
@@ -211,6 +223,7 @@ junit_totals() {
   fi
   if [[ -f "$NEWMAN_REPORT" && "$live_status" != SKIPPED ]]; then
     echo "  Newman results:  $(junit_totals "$NEWMAN_REPORT")"
+    echo "  Client E2E:      $(junit_totals clients/e2e/build/test-results/test/*.xml)"
   elif [[ "$live_status" == FAILED ]]; then
     echo "  Newman results:  NOT RUN / no report generated in this run"
   fi
@@ -220,6 +233,8 @@ junit_totals() {
   echo "  reports/coverage/index.html     JaCoCo coverage"
   echo "  reports/checkstyle/main.html    Checkstyle (also test.html)"
   echo "  reports/spotbugs/main.html      SpotBugs (also test.html)"
+  echo "  reports/pmd/main.html           PMD bug rules"
+  echo "  reports/e2e/html/index.html     Client end-to-end tests"
   echo "  reports/postman/                Newman results"
 } | tee "$REPORTS_DIR/summary.txt"
 

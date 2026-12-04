@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicketValidationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.service</a> &gt; <span class="el_source">TicketValidationService.java</span></div><h1>TicketValidationService.java</h1><pre class="source lang-java linenums">/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed and edited by Aditya Unnikrishnan. */
+
+package edu.columbia.coms4156.ticketing.service;
+
+import edu.columbia.coms4156.ticketing.entity.ReservationStatus;
+import edu.columbia.coms4156.ticketing.entity.TicketEntity;
+import edu.columbia.coms4156.ticketing.entity.TicketScanEntity;
+import edu.columbia.coms4156.ticketing.entity.TicketStatus;
+import edu.columbia.coms4156.ticketing.pojo.ScanSummary;
+import edu.columbia.coms4156.ticketing.pojo.ScannerActivityResponse;
+import edu.columbia.coms4156.ticketing.pojo.TicketValidationRequest;
+import edu.columbia.coms4156.ticketing.pojo.TicketValidationResponse;
+import edu.columbia.coms4156.ticketing.repository.GateRepository;
+import edu.columbia.coms4156.ticketing.repository.TicketRepository;
+import edu.columbia.coms4156.ticketing.repository.TicketScanRepository;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Validates and redeems tickets at venue entrances (Operation 4).
+ *
+ * &lt;p&gt;Every scan is checked in a fixed order and the first failing check decides the result:
+ * the ticket exists, it is for the requested event, it belongs to the requested reservation (if
+ * one was sent), it and its reservation are still active, it has not been used, the gate (if
+ * sent) is at the event's venue, and entry for the event is open. In REDEEM mode a valid ticket is
+ * marked used; in VERIFY mode nothing changes.
+ *
+ * &lt;p&gt;Each scan is stored with its scan ID and the sending scanner's ID. A retried request with the
+ * same scan ID returns the stored result, so a scanner can safely retry after a timeout without
+ * being told its own successful redemption was {@code ALREADY_USED}.
+ */
+@Service
+public class TicketValidationService {
+
+  /** Longest accepted value for any ID field. */
+  public static final int MAX_ID_LENGTH = 64;
+
+  /** Default number of scans returned by the scanner activity endpoint. */
+  public static final int DEFAULT_ACTIVITY_LIMIT = 50;
+
+  /** Largest number of scans the scanner activity endpoint returns. */
+  public static final int MAX_ACTIVITY_LIMIT = 500;
+
+  private final TicketRepository ticketRepository;
+  private final TicketScanRepository scanRepository;
+  private final GateRepository gateRepository;
+  private final AdmissionPolicy admissionPolicy;
+  private final Clock clock;
+
+  /**
+   * Creates the service.
+   *
+   * @param ticketRepository issued tickets
+   * @param scanRepository scan log
+   * @param gateRepository venue gates
+   * @param admissionPolicy entry window around each event's start time
+   * @param clock source of the current time
+   */
+  public TicketValidationService(
+      TicketRepository ticketRepository,
+      TicketScanRepository scanRepository,
+      GateRepository gateRepository,
+      AdmissionPolicy admissionPolicy,
+<span class="fc" id="L75">      Clock clock) {</span>
+<span class="fc" id="L76">    this.ticketRepository = ticketRepository;</span>
+<span class="fc" id="L77">    this.scanRepository = scanRepository;</span>
+<span class="fc" id="L78">    this.gateRepository = gateRepository;</span>
+<span class="fc" id="L79">    this.admissionPolicy = admissionPolicy;</span>
+<span class="fc" id="L80">    this.clock = clock;</span>
+<span class="fc" id="L81">  }</span>
+
+  /**
+   * Validates a scanned ticket and, in REDEEM mode, marks a valid ticket used.
+   *
+   * &lt;p&gt;The ticket row is locked for the whole transaction, so when two scanners redeem the same
+   * ticket at once, exactly one gets {@code ADMIT} and the other gets {@code ALREADY_USED}.
+   *
+   * @param request scan details sent by the scanner
+   * @return the result, which is stored and replayed for retries with the same scan ID
+   * @throws IllegalArgumentException if a field is missing or invalid
+   * @throws ScanConflictException if the scan ID was already used for a different scan
+   */
+  @Transactional
+  public TicketValidationResponse validateTicket(TicketValidationRequest request) {
+<span class="fc" id="L96">    ParsedScan scan = ParsedScan.from(request);</span>
+    // Lock the ticket first so concurrent retries of one scan ID are also serialized.
+<span class="fc" id="L98">    Optional&lt;TicketEntity&gt; ticket = ticketRepository.findByIdForUpdate(scan.ticketId());</span>
+
+<span class="fc" id="L100">    Optional&lt;TicketScanEntity&gt; previous = scanRepository.findById(scan.scanId());</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">    if (previous.isPresent()) {</span>
+<span class="fc" id="L102">      return replay(previous.get(), scan);</span>
+    }
+
+<span class="fc" id="L105">    OffsetDateTime now = OffsetDateTime.now(clock).truncatedTo(ChronoUnit.MICROS);</span>
+<span class="fc" id="L106">    ValidationResult result = evaluate(scan, ticket.orElse(null), now);</span>
+
+<span class="fc" id="L108">    OffsetDateTime redemptionTime = null;</span>
+<span class="fc" id="L109">    String redemptionGate = null;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">    if (result == ValidationResult.ADMIT) {</span>
+<span class="fc" id="L111">      TicketEntity admitted = ticket.orElseThrow();</span>
+<span class="fc" id="L112">      admitted.redeem(now, scan.gateId(), scan.scannerId());</span>
+<span class="fc" id="L113">      ticketRepository.save(admitted);</span>
+<span class="fc" id="L114">      redemptionTime = now;</span>
+<span class="fc" id="L115">      redemptionGate = scan.gateId();</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">    } else if (result == ValidationResult.ALREADY_USED) {</span>
+<span class="fc" id="L117">      TicketEntity used = ticket.orElseThrow();</span>
+<span class="fc" id="L118">      redemptionTime = used.getRedeemedAt();</span>
+<span class="fc" id="L119">      redemptionGate = used.getRedeemedGateId();</span>
+    }
+
+<span class="fc" id="L122">    TicketScanEntity record =</span>
+        new TicketScanEntity(
+<span class="fc" id="L124">            scan.scanId(),</span>
+<span class="fc" id="L125">            scan.ticketId(),</span>
+<span class="fc" id="L126">            scan.eventId(),</span>
+<span class="fc" id="L127">            scan.reservationId(),</span>
+<span class="fc" id="L128">            scan.scannerId(),</span>
+<span class="fc" id="L129">            scan.gateId(),</span>
+<span class="fc" id="L130">            scan.mode().name(),</span>
+<span class="fc" id="L131">            result.name(),</span>
+<span class="fc" id="L132">            scan.clientTimestamp(),</span>
+            now,
+            redemptionTime,
+            redemptionGate);
+    try {
+<span class="fc" id="L137">      scanRepository.saveAndFlush(record);</span>
+<span class="fc" id="L138">    } catch (DataIntegrityViolationException exception) {</span>
+      // Another request with the same new scan ID committed first; roll this one back.
+<span class="fc" id="L140">      throw new ScanConflictException(</span>
+<span class="fc" id="L141">          scan.scanId(), &quot;scanId is already being processed; retry the request&quot;, exception);</span>
+<span class="fc" id="L142">    }</span>
+<span class="fc" id="L143">    return toResponse(record, false);</span>
+  }
+
+  /**
+   * Runs the validation checks in order and returns the first failing result, or the success
+   * result for the scan's mode.
+   */
+  private ValidationResult evaluate(ParsedScan scan, TicketEntity ticket, OffsetDateTime now) {
+<span class="fc bfc" id="L151" title="All 2 branches covered.">    if (ticket == null) {</span>
+<span class="fc" id="L152">      return ValidationResult.NOT_FOUND;</span>
+    }
+<span class="fc bfc" id="L154" title="All 2 branches covered.">    if (!ticket.getEvent().getEventId().equals(scan.eventId())) {</span>
+<span class="fc" id="L155">      return ValidationResult.WRONG_EVENT;</span>
+    }
+<span class="fc bfc" id="L157" title="All 2 branches covered.">    if (scan.reservationId() != null</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        &amp;&amp; !ticket.getReservation().getReservationId().equals(scan.reservationId())) {</span>
+<span class="fc" id="L159">      return ValidationResult.WRONG_RESERVATION;</span>
+    }
+<span class="fc bfc" id="L161" title="All 2 branches covered.">    if (ticket.getStatus() == TicketStatus.CANCELLED</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        || ticket.getReservation().getStatus() != ReservationStatus.CONFIRMED) {</span>
+<span class="fc" id="L163">      return ValidationResult.CANCELLED;</span>
+    }
+<span class="fc bfc" id="L165" title="All 2 branches covered.">    if (ticket.getStatus() == TicketStatus.REDEEMED) {</span>
+<span class="fc" id="L166">      return ValidationResult.ALREADY_USED;</span>
+    }
+<span class="fc bfc" id="L168" title="All 2 branches covered.">    if (scan.gateId() != null</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        &amp;&amp; !gateRepository.existsByGateIdAndVenueVenueId(</span>
+<span class="fc" id="L170">            scan.gateId(), ticket.getEvent().getVenue().getVenueId())) {</span>
+<span class="fc" id="L171">      return ValidationResult.WRONG_GATE;</span>
+    }
+<span class="fc" id="L173">    Optional&lt;ValidationResult&gt; windowResult =</span>
+<span class="fc" id="L174">        admissionPolicy.check(ticket.getEvent().getStartTime(), now);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">    if (windowResult.isPresent()) {</span>
+<span class="fc" id="L176">      return windowResult.get();</span>
+    }
+<span class="fc bfc" id="L178" title="All 2 branches covered.">    return scan.mode() == ScanMode.REDEEM ? ValidationResult.ADMIT : ValidationResult.VALID;</span>
+  }
+
+  /** Returns the stored result for a retried scan, or rejects a reused scan ID. */
+  private TicketValidationResponse replay(TicketScanEntity previous, ParsedScan scan) {
+<span class="fc" id="L183">    boolean sameScan =</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        previous.getTicketId().equals(scan.ticketId())</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            &amp;&amp; previous.getEventId().equals(scan.eventId())</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            &amp;&amp; previous.getScannerId().equals(scan.scannerId())</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            &amp;&amp; previous.getMode().equals(scan.mode().name())</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">            &amp;&amp; Objects.equals(previous.getGateId(), scan.gateId())</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            &amp;&amp; Objects.equals(previous.getReservationId(), scan.reservationId());</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">    if (!sameScan) {</span>
+<span class="fc" id="L191">      throw new ScanConflictException(</span>
+<span class="fc" id="L192">          scan.scanId(), &quot;scanId was already used for a different scan; generate a new scanId&quot;);</span>
+    }
+<span class="fc" id="L194">    return toResponse(previous, true);</span>
+  }
+
+  /** Converts a stored scan into the API response. */
+  private static TicketValidationResponse toResponse(TicketScanEntity scan, boolean replayed) {
+<span class="fc" id="L199">    boolean admitted = ValidationResult.ADMIT.name().equals(scan.getResult());</span>
+<span class="fc" id="L200">    boolean alreadyUsed = ValidationResult.ALREADY_USED.name().equals(scan.getResult());</span>
+<span class="fc" id="L201">    return new TicketValidationResponse(</span>
+<span class="fc" id="L202">        scan.getResult(),</span>
+<span class="fc" id="L203">        scan.getTicketId(),</span>
+<span class="fc" id="L204">        scan.getEventId(),</span>
+<span class="fc" id="L205">        scan.getMode(),</span>
+<span class="fc" id="L206">        scan.getScanId(),</span>
+<span class="fc" id="L207">        scan.getScannerId(),</span>
+<span class="fc bfc" id="L208" title="All 4 branches covered.">        admitted || alreadyUsed ? scan.getRedemptionGate() : null,</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        admitted ? scan.getRedemptionTime() : null,</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        alreadyUsed ? scan.getRedemptionTime() : null,</span>
+<span class="fc" id="L211">        scan.getServerTime(),</span>
+        replayed);
+  }
+
+  /**
+   * Returns what one scanner instance has sent to the service: totals per result and its most
+   * recent scans. Gate scanner clients use this to reconcile their local tallies at the end of a
+   * shift.
+   *
+   * @param scannerId scanner instance ID (required)
+   * @param eventId optional event filter
+   * @param limit maximum number of scans to list, from 1 to {@value #MAX_ACTIVITY_LIMIT}
+   * @return the scanner's activity, which is empty for a scanner that has sent no scans
+   * @throws IllegalArgumentException if an argument is invalid
+   */
+  @Transactional(readOnly = true)
+  public ScannerActivityResponse getScannerActivity(String scannerId, String eventId, int limit) {
+<span class="fc" id="L228">    String scanner = requireId(scannerId, &quot;scannerId&quot;);</span>
+<span class="fc" id="L229">    String event = optionalId(eventId, &quot;eventId&quot;);</span>
+<span class="fc bfc" id="L230" title="All 4 branches covered.">    if (limit &lt; 1 || limit &gt; MAX_ACTIVITY_LIMIT) {</span>
+<span class="fc" id="L231">      throw new IllegalArgumentException(</span>
+          &quot;limit must be between 1 and &quot; + MAX_ACTIVITY_LIMIT + &quot;, but was: &quot; + limit);
+    }
+
+<span class="fc" id="L235">    PageRequest page = PageRequest.of(0, limit);</span>
+    List&lt;TicketScanEntity&gt; scans;
+    List&lt;Object[]&gt; counts;
+<span class="fc bfc" id="L238" title="All 2 branches covered.">    if (event == null) {</span>
+<span class="fc" id="L239">      scans = scanRepository.findByScannerIdOrderByServerTimeDescScanIdAsc(scanner, page);</span>
+<span class="fc" id="L240">      counts = scanRepository.countResultsByScanner(scanner);</span>
+    } else {
+<span class="fc" id="L242">      scans =</span>
+<span class="fc" id="L243">          scanRepository.findByScannerIdAndEventIdOrderByServerTimeDescScanIdAsc(</span>
+              scanner, event, page);
+<span class="fc" id="L245">      counts = scanRepository.countResultsByScannerAndEvent(scanner, event);</span>
+    }
+
+<span class="fc" id="L248">    Map&lt;String, Long&gt; resultCounts = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L249">    long total = 0;</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">    for (Object[] row : counts) {</span>
+<span class="fc" id="L251">      long count = ((Number) row[1]).longValue();</span>
+<span class="fc" id="L252">      resultCounts.put((String) row[0], count);</span>
+<span class="fc" id="L253">      total += count;</span>
+<span class="fc" id="L254">    }</span>
+
+<span class="fc" id="L256">    List&lt;ScanSummary&gt; summaries =</span>
+<span class="fc" id="L257">        scans.stream()</span>
+<span class="fc" id="L258">            .map(</span>
+                s -&gt;
+<span class="fc" id="L260">                    new ScanSummary(</span>
+<span class="fc" id="L261">                        s.getScanId(),</span>
+<span class="fc" id="L262">                        s.getTicketId(),</span>
+<span class="fc" id="L263">                        s.getEventId(),</span>
+<span class="fc" id="L264">                        s.getGateId(),</span>
+<span class="fc" id="L265">                        s.getMode(),</span>
+<span class="fc" id="L266">                        s.getResult(),</span>
+<span class="fc" id="L267">                        s.getClientTimestamp(),</span>
+<span class="fc" id="L268">                        s.getServerTime()))</span>
+<span class="fc" id="L269">            .toList();</span>
+<span class="fc" id="L270">    return new ScannerActivityResponse(scanner, event, total, resultCounts, summaries);</span>
+  }
+
+  /** Returns a trimmed required ID, or throws if it is missing or too long. */
+  static String requireId(String value, String field) {
+<span class="fc bfc" id="L275" title="All 4 branches covered.">    if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L276">      throw new IllegalArgumentException(field + &quot; is required&quot;);</span>
+    }
+<span class="fc" id="L278">    return checkLength(value.trim(), field);</span>
+  }
+
+  /** Returns a trimmed optional ID, {@code null} if it is missing or blank. */
+  static String optionalId(String value, String field) {
+<span class="fc bfc" id="L283" title="All 4 branches covered.">    if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L284">      return null;</span>
+    }
+<span class="fc" id="L286">    return checkLength(value.trim(), field);</span>
+  }
+
+  private static String checkLength(String value, String field) {
+<span class="fc bfc" id="L290" title="All 2 branches covered.">    if (value.length() &gt; MAX_ID_LENGTH) {</span>
+<span class="fc" id="L291">      throw new IllegalArgumentException(</span>
+          field + &quot; must be at most &quot; + MAX_ID_LENGTH + &quot; characters&quot;);
+    }
+<span class="fc" id="L294">    return value;</span>
+  }
+
+  /** Parses an optional ISO-8601 date-time with offset, such as 2026-10-04T19:44:20.887Z. */
+  static OffsetDateTime parseTimestamp(String value) {
+<span class="fc bfc" id="L299" title="All 4 branches covered.">    if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L300">      return null;</span>
+    }
+    try {
+<span class="fc" id="L303">      return OffsetDateTime.parse(value.trim());</span>
+<span class="fc" id="L304">    } catch (DateTimeParseException exception) {</span>
+<span class="fc" id="L305">      throw new IllegalArgumentException(</span>
+          &quot;clientTimestamp must be an ISO-8601 date-time with offset, such as&quot;
+              + &quot; 2026-10-04T19:44:20.887Z&quot;,
+          exception);
+    }
+  }
+
+  /** A validated, trimmed scan request. */
+<span class="fc" id="L313">  private record ParsedScan(</span>
+      String ticketId,
+      String eventId,
+      String reservationId,
+      String scannerId,
+      String scanId,
+      ScanMode mode,
+      OffsetDateTime clientTimestamp,
+      String gateId) {
+
+    static ParsedScan from(TicketValidationRequest request) {
+<span class="fc bfc" id="L324" title="All 2 branches covered.">      if (request == null) {</span>
+<span class="fc" id="L325">        throw new IllegalArgumentException(&quot;Request body is required&quot;);</span>
+      }
+<span class="fc" id="L327">      return new ParsedScan(</span>
+<span class="fc" id="L328">          requireId(request.ticketId(), &quot;ticketId&quot;),</span>
+<span class="fc" id="L329">          requireId(request.eventId(), &quot;eventId&quot;),</span>
+<span class="fc" id="L330">          optionalId(request.reservationId(), &quot;reservationId&quot;),</span>
+<span class="fc" id="L331">          requireId(request.scannerId(), &quot;scannerId&quot;),</span>
+<span class="fc" id="L332">          requireId(request.scanId(), &quot;scanId&quot;),</span>
+<span class="fc" id="L333">          ScanMode.parse(request.mode()),</span>
+<span class="fc" id="L334">          parseTimestamp(request.clientTimestamp()),</span>
+<span class="fc" id="L335">          optionalId(request.gateId(), &quot;gateId&quot;));</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

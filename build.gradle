@@ -4,6 +4,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.7'
     id 'jacoco'
     id 'checkstyle'
+    id 'pmd'
     id 'com.github.spotbugs' version '6.5.13'
 }
 
@@ -36,10 +37,18 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     runtimeOnly 'org.postgresql:postgresql'
+    // Lets Cloud Run connect to Cloud SQL without a public IP (docs/DEPLOYMENT.md).
+    runtimeOnly 'com.google.cloud.sql:postgres-socket-factory:1.31.1'
     testRuntimeOnly 'com.h2database:h2'
 
     // REST Assured sends real HTTP requests to the app started by @SpringBootTest.
     testImplementation 'io.rest-assured:rest-assured:6.3.0'
+
+    // External integration tests run against a real PostgreSQL container when Docker is
+    // available (versions managed by Spring Boot); they are skipped otherwise.
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -77,6 +86,11 @@ tasks.named('jacocoTestCoverageVerification') {
                 // Raise this as test coverage grows.
                 minimum = 0.80
             }
+            // The course requires at least 80% branch coverage for the full test suite.
+            limit {
+                counter = 'BRANCH'
+                minimum = 0.80
+            }
         }
     }
 }
@@ -103,6 +117,29 @@ spotbugs {
     toolVersion = '4.10.5'
     effort = com.github.spotbugs.snom.Effort.MAX
     excludeFilter = file('config/spotbugs/exclude.xml')
+}
+
+// AI Generated (Claude Code, Claude Opus 5.5): PMD, Testcontainers, socket factory, branch rule.
+// PMD is the second bug finder (see docs/STATIC_ANALYSIS.md). It runs only the
+// bug-finding rules in config/pmd/bug-rules.xml and fails the build on any finding.
+pmd {
+    toolVersion = '7.28.0'
+    ruleSetFiles = files('config/pmd/bug-rules.xml')
+    ruleSets = []
+    consoleOutput = true
+    ignoreFailures = false
+}
+
+tasks.named('pmdTest') {
+    // Static analysis requirements apply to the service code; tests use SpotBugs only.
+    enabled = false
+}
+
+tasks.withType(Pmd).configureEach {
+    reports {
+        html.required = true
+        xml.required = true
+    }
 }
 
 tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {

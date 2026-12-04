@@ -10,10 +10,10 @@ import edu.columbia.coms4156.ticketing.entity.InventoryEntity;
 import edu.columbia.coms4156.ticketing.entity.ReservationEntity;
 import edu.columbia.coms4156.ticketing.entity.ReservationStatus;
 import edu.columbia.coms4156.ticketing.entity.VenueEntity;
-import edu.columbia.coms4156.ticketing.repository.EventRepository;
 import edu.columbia.coms4156.ticketing.repository.InventoryRepository;
 import edu.columbia.coms4156.ticketing.repository.ReservationRepository;
 import edu.columbia.coms4156.ticketing.repository.TicketRepository;
+import edu.columbia.coms4156.ticketing.support.TestDatabase;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -34,7 +34,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 class ReservationControllerIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
-  @Autowired private EventRepository eventRepository;
   @Autowired private InventoryRepository inventoryRepository;
   @Autowired private ReservationRepository reservationRepository;
   @Autowired private TicketRepository ticketRepository;
@@ -45,12 +44,8 @@ class ReservationControllerIntegrationTest {
   void setUp() {
     transactionTemplate.executeWithoutResult(
         status -> {
-          ticketRepository.deleteAll();
-          reservationRepository.deleteAll();
-          inventoryRepository.deleteAll();
-          eventRepository.deleteAll();
-          entityManager.flush();
-          entityManager.createQuery("delete from VenueEntity").executeUpdate();
+          // Shared cleanup that also clears the gate and scan tables added for Operation 4.
+          TestDatabase.clear(entityManager);
 
           VenueEntity venue = new VenueEntity("venue_001", "Madison Square Garden", "New York");
           entityManager.persist(venue);

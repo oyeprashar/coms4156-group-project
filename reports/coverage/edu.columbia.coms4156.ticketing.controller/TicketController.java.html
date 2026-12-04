@@ -1,37 +1,109 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicketController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.controller</a> &gt; <span class="el_source">TicketController.java</span></div><h1>TicketController.java</h1><pre class="source lang-java linenums">/* AI Generated */
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicketController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.controller</a> &gt; <span class="el_source">TicketController.java</span></div><h1>TicketController.java</h1><pre class="source lang-java linenums">/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed and edited by Aditya Unnikrishnan. */
 
 package edu.columbia.coms4156.ticketing.controller;
 
-import edu.columbia.coms4156.ticketing.pojo.Ticket;
-import edu.columbia.coms4156.ticketing.service.TicketService;
+import edu.columbia.coms4156.ticketing.pojo.ScannerActivityResponse;
+import edu.columbia.coms4156.ticketing.pojo.TicketValidationRequest;
+import edu.columbia.coms4156.ticketing.pojo.TicketValidationResponse;
+import edu.columbia.coms4156.ticketing.service.ScanConflictException;
+import edu.columbia.coms4156.ticketing.service.TicketValidationService;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-/** Sample controller showing route mapping and delegation to a service. */
+/**
+ * HTTP routes for ticket validation at venue entrances (Operation 4) and for reading back a
+ * scanner instance's activity.
+ */
 @RestController
 @RequestMapping(&quot;/v1&quot;)
 public class TicketController {
 
-  private final TicketService ticketService;
+  private final TicketValidationService validationService;
 
   /**
-   * Creates the controller using constructor injection.
+   * Creates the controller.
    *
-   * @param ticketService service providing ticket data
+   * @param validationService service that validates and redeems tickets
    */
-<span class="fc" id="L23">  public TicketController(TicketService ticketService) {</span>
-<span class="fc" id="L24">    this.ticketService = ticketService;</span>
-<span class="fc" id="L25">  }</span>
+<span class="fc" id="L39">  public TicketController(TicketValidationService validationService) {</span>
+<span class="fc" id="L40">    this.validationService = validationService;</span>
+<span class="fc" id="L41">  }</span>
 
   /**
-   * Returns a sample ticket as JSON.
+   * Validates a scanned ticket. Every processed scan returns HTTP 200 with a result code; HTTP
+   * errors are used only for malformed requests (400) and conflicting scan IDs (409).
    *
-   * @return fixed example data for demonstrating the project structure
+   * @param request scan details
+   * @return the validation result
    */
-  @GetMapping(&quot;/sample&quot;)
-  public Ticket getSampleTicket() {
-<span class="nc" id="L34">    return ticketService.getSampleTicket();</span>
+  @PostMapping(&quot;/validate-ticket&quot;)
+  public TicketValidationResponse validateTicket(@RequestBody TicketValidationRequest request) {
+<span class="fc" id="L52">    return validationService.validateTicket(request);</span>
+  }
+
+  /**
+   * Lists what one scanner instance has sent: result totals and its most recent scans.
+   *
+   * @param scannerId scanner instance ID
+   * @param eventId optional event filter
+   * @param limit maximum number of scans to list (1 to 500, default 50)
+   * @return the scanner's activity
+   */
+  @GetMapping(&quot;/scanners/{scannerId}/scans&quot;)
+  public ScannerActivityResponse getScannerActivity(
+      @PathVariable String scannerId,
+      @RequestParam(required = false) String eventId,
+      @RequestParam(defaultValue = &quot;&quot; + TicketValidationService.DEFAULT_ACTIVITY_LIMIT)
+          int limit) {
+<span class="fc" id="L69">    return validationService.getScannerActivity(scannerId, eventId, limit);</span>
+  }
+
+  /** Returns HTTP 400 for missing or invalid fields. */
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleInvalidRequest(
+      IllegalArgumentException exception) {
+<span class="fc" id="L76">    return badRequest(exception.getMessage());</span>
+  }
+
+  /** Returns HTTP 400 when the body is missing or is not valid JSON. */
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleUnreadableBody(
+      HttpMessageNotReadableException exception) {
+<span class="fc" id="L83">    return badRequest(&quot;Request body is missing or is not valid JSON&quot;);</span>
+  }
+
+  /** Returns HTTP 400 when a query parameter has the wrong type, such as limit=abc. */
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleTypeMismatch(
+      MethodArgumentTypeMismatchException exception) {
+<span class="fc" id="L90">    return badRequest(exception.getName() + &quot; has an invalid value&quot;);</span>
+  }
+
+  /** Returns HTTP 409 when a scan ID is reused for a different scan. */
+  @ExceptionHandler(ScanConflictException.class)
+  public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleScanConflict(ScanConflictException exception) {
+<span class="fc" id="L96">    return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L97">        .body(</span>
+<span class="fc" id="L98">            Map.of(</span>
+                &quot;error&quot;, &quot;SCAN_ID_CONFLICT&quot;,
+<span class="fc" id="L100">                &quot;scanId&quot;, exception.getScanId(),</span>
+<span class="fc" id="L101">                &quot;message&quot;, exception.getMessage()));</span>
+  }
+
+  private static ResponseEntity&lt;Map&lt;String, String&gt;&gt; badRequest(String message) {
+<span class="fc" id="L105">    return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L106">        .body(Map.of(&quot;error&quot;, &quot;INVALID_REQUEST&quot;, &quot;message&quot;, message));</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

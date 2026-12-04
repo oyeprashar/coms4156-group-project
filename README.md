@@ -1,513 +1,191 @@
-# coms4156-group-project
-
-A minimal Spring Boot scaffold for a ticketing application inspired by BookMyShow
-and District. A sample controller, service, and `Ticket` POJO demonstrate the
-team's coding style. Business logic and database integration are future work.
-
-The Gradle project and Spring application use the identifier `ticketing`.
-
-## Basic setup
-
-1. Install **Git** and **JDK 17 or JDK 26**. No separate Gradle installation or
-   database is required. The first build needs internet access to download Gradle
-   and dependencies.
-2. Clone the repository and enter its root directory. Skip this step if you already
-   have a local checkout.
-
-   ```sh
-   git clone https://github.com/oyeprashar/coms4156-group-project.git
-   cd coms4156-group-project
-   ```
-
-3. Verify Java and the Gradle wrapper, then build the project. The build runs tests,
-   generates coverage reports, checks Google Java Style, and creates executable JARs.
-
-   ```sh
-   java -version
-   ./gradlew --version
-   ./gradlew clean build
-   ```
-
-4. Start the application:
-
-   ```sh
-   ./gradlew bootRun
-   ```
-
-   Look for `Started TicketingApplication` in the console. The server listens at
-   `http://localhost:8080`. No database is needed. There is no route at `/`, so
-   that URL returns **404**. Stop the application with Ctrl+C.
-
-5. Open `http://localhost:8080/v1/tickets/sample` in your browser, or run:
-
-   ```sh
-   curl http://localhost:8080/v1/tickets/sample
-   ```
-
-   The sample returns fixed data:
-
-   ```json
-   {
-     "ticketId": "tkt-abc123",
-     "eventId": "evt-abc123",
-     "reservationId": "res-123abc"
-   }
-   ```
-
-On Windows PowerShell, use `.\gradlew.bat` instead of `./gradlew` for each command.
-If macOS/Linux reports `Permission denied`, run `chmod +x gradlew` and retry.
-If port 8080 is occupied, use `./gradlew bootRun --args='--server.port=8081'`.
-
-If Java is missing or Gradle reports the wrong JDK, set `JAVA_HOME` to your JDK's
-installation directory (the directory containing `bin`), and put its `bin`
-directory first on `PATH`. Replace the example paths below with your installed JDK.
-
-macOS/Linux:
-
-```sh
-export JAVA_HOME="/path/to/jdk-17-or-26"
-export PATH="$JAVA_HOME/bin:$PATH"
-```
-
-Windows PowerShell:
-
-```powershell
-$env:JAVA_HOME = 'C:\path\to\jdk-17-or-26'
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-```
-
-These commands apply to the current terminal session. Rerun `java -version` and
-the wrapper's `--version` command after changing them.
-
-### IDE setup
-
-Open the repository root as a Gradle project. Select the included Gradle wrapper,
-use JDK 17 or 26 as the Gradle JVM, and keep the Java language level at 17.
-Delegate builds and tests to Gradle so Checkstyle, Mockito, and JaCoCo use the
-project configuration. Enable EditorConfig support and select Google Java Style
-in your Java formatter. The checked-in `.editorconfig` sets two-space Java
-indentation and a 100-column line limit; Gradle Checkstyle is the style check used
-by the build.
-
-VS Code uses the shared [.vscode/settings.json](.vscode/settings.json) with the
-Red Hat Java extension. It formats Java on save and organizes imports into static
-imports first, then one alphabetically sorted group of ordinary imports, matching
-Checkstyle. Java Auto Save runs when focus leaves the editor, so formatting and
-import organization run together. The Java settings override a global formatter
-such as Prettier for this project.
-
-The local [Eclipse formatter profile](config/formatter/eclipse-java-google-style.xml)
-is adapted from Google's
-[last published profile](https://github.com/google/styleguide/blob/eaa0a05ec282e893ba314f1e6aeb9ef9f6674249/eclipse-java-google-style.xml).
-It uses two-space indentation, 100-column wrapping, and the project's blank-line
-rules. The profile is stored in the repository so formatting works offline and
-does not change when an upstream URL changes. Eclipse users can import the same
-profile. Checkstyle also checks naming and documentation rules that a formatter
-cannot fix automatically.
-
-After pulling these settings, run **Developer: Reload Window** in VS Code, then
-**Format Document** and save any files formatted with the old settings. Verify
-with `./gradlew checkstyleMain checkstyleTest`.
-
-## Stack
-
-| Tool | Version / purpose |
-| --- | --- |
-| Java | Java 17 baseline; build and run with JDK 17 or JDK 26 |
-| Spring Boot | 4.1.1, Spring MVC with embedded Tomcat |
-| Gradle | 9.8.1 via the included wrapper |
-| JUnit | 6.0.3, managed by Spring Boot |
-| Mockito | 5.23.0, managed by Spring Boot, with the Jupiter extension |
-| JaCoCo | 0.8.15, HTML and XML coverage reports; the build fails below 80% line coverage |
-| Checkstyle | 12.3.1, Google Java Style in `config/checkstyle/checkstyle.xml` |
-| SpotBugs | 4.10.5 via Gradle plugin 6.5.13; exclusions in `config/spotbugs/exclude.xml` |
-| REST Assured | 6.3.0, API tests that send real HTTP requests to the running service |
-| Postman | Manual API testing with `postman/ticketing.postman_collection.json` |
-| GitHub Actions | Runs all checks on every push and pull request |
-
-Spring Boot manages test dependencies through `spring-boot-starter-webmvc-test`.
-JUnit 6 still uses imports such as `org.junit.jupiter.api.Test`.
-
-## Project structure
-
-```text
-.
-├── build.gradle
-├── settings.gradle
-├── gradlew / gradlew.bat
-├── gradle/wrapper/                       # Pinned Gradle distribution and checksum
-├── compose.yaml                          # Local PostgreSQL container
-├── .github/workflows/ci.yml              # GitHub Actions CI
-├── config/checkstyle/checkstyle.xml      # Checkstyle rules (Google Java Style)
-├── config/spotbugs/exclude.xml           # SpotBugs false-positive exclusions
-├── postman/ticketing.postman_collection.json  # Postman/Newman API tests
-├── scripts/run-all-tests.sh              # Master test script
-├── reports/                              # Latest test, coverage, style, and SpotBugs reports
-└── src/
-    ├── main/
-    │   ├── java/edu/columbia/coms4156/ticketing/
-    │   │   ├── TicketingApplication.java # Spring Boot entry point
-    │   │   ├── controller/               # HTTP routes and error responses
-    │   │   ├── service/                  # Business logic and domain errors
-    │   │   ├── entity/                   # JPA database entities
-    │   │   ├── repository/               # Spring Data JPA repositories
-    │   │   └── pojo/                     # Request and response records
-    │   └── resources/
-    │       ├── application.properties    # PostgreSQL connection settings
-    │       └── db/seed.sql               # Sample venues, events, and inventory
-    └── test/
-        ├── java/edu/columbia/coms4156/ticketing/
-        │   ├── service/                  # Unit tests with Mockito mocks
-        │   ├── controller/               # MockMvc integration tests
-        │   └── api/                      # REST Assured API tests
-        └── resources/application.properties  # In-memory H2 database for tests
-```
-
-Packages contain `package-info.java` files documenting their purpose. Put new classes beneath the
-`edu.columbia.coms4156.ticketing` package so Spring Boot can discover them.
-Place future tests under the corresponding package in `src/test/java`.
-
-### Sample coding style
-
-Use `TicketController`, `TicketService`, and `Ticket` as small reference examples:
-
-- Controllers define routes and delegate to services using constructor injection
-  and `private final` dependency fields.
-- Services contain application logic. The sample only returns a fixed ticket.
-- POJOs hold data. `Ticket` uses a Java 17 record with three fields and no behavior.
-- Keep descriptive names, public API Javadoc, and Google Java formatting. Run
-  `./gradlew build` to check the same style rules for every new Java file.
-
-## Java compatibility and packaging
-
-The build uses the JDK selected by `JAVA_HOME` (or the Java on your `PATH` if unset).
-Compilation uses `--release 17` to enforce Java 17 language features, standard
-library APIs, and bytecode even when compiling on JDK 26. No Java 17 toolchain
-download is required for developers using JDK 26. Tests run on the selected JDK.
-
-To check both versions locally, run the build once with each JDK:
-
-```sh
-JAVA_HOME=/path/to/jdk-17 ./gradlew --no-daemon clean build
-JAVA_HOME=/path/to/jdk-26 ./gradlew --no-daemon clean build
-```
-
-Build an executable JAR with `./gradlew bootJar`, then run it with:
-
-```sh
-java -jar build/libs/ticketing-0.0.1-SNAPSHOT.jar
-```
-
-## Tests, coverage, and style
-
-### Run everything (master test script)
-
-```sh
-bash scripts/run-all-tests.sh             # all stages
-bash scripts/run-all-tests.sh --skip-live # stage 1 only; no Docker or Node.js needed
-```
-
-[scripts/run-all-tests.sh](scripts/run-all-tests.sh) runs every check in order:
-
-1. `./gradlew clean check`: JUnit/Mockito unit tests, REST Assured API tests, the
-   JaCoCo coverage minimum, Checkstyle, and SpotBugs, using the in-memory H2 database.
-2. Live API tests: starts PostgreSQL with Docker Compose, starts the service, loads
-   `seed.sql`, and runs the Postman collection with Newman (fetched with `npx`).
-   Needs Docker running and Node.js installed. The script stops the service, and
-   the PostgreSQL container if it started it, when it finishes.
-3. Copies all reports into [reports/](reports/) and writes
-   [reports/summary.txt](reports/summary.txt) with test counts, line and branch
-   coverage, and the result of each stage.
-
-The script exits with a non-zero status if any stage fails. The `reports/` folder
-is committed so the latest style, static analysis, test, and coverage reports are
-in the repository. Rerun the script and commit `reports/` before tagging a release.
-On Windows, run it from Git Bash or WSL.
-
-### Individual commands
-
-| Command | Purpose |
-| --- | --- |
-| `./gradlew test` | Run JUnit 6 and REST Assured tests and generate JaCoCo reports |
-| `./gradlew jacocoTestReport` | Run tests if needed and generate coverage reports |
-| `./gradlew jacocoTestCoverageVerification` | Fail if line coverage is below 80% |
-| `./gradlew checkstyleMain checkstyleTest` | Check production and test Java style |
-| `./gradlew spotbugsMain spotbugsTest` | Run SpotBugs static analysis on production and test code |
-| `./gradlew check` | Run all of the above |
-| `./gradlew build` | Run checks and create JARs |
-
-Generated reports:
-
-- Tests: `build/reports/tests/test/index.html`
-- Coverage: `build/reports/jacoco/test/html/index.html`
-- Coverage XML: `build/reports/jacoco/test/jacocoTestReport.xml`
-- Style: `build/reports/checkstyle/main.html` and `test.html`
-- Static analysis: `build/reports/spotbugs/main.html` and `test.html`
-
-The master test script copies these into the committed [reports/](reports/) folder.
-[reports/summary.txt](reports/summary.txt) shows the latest line and branch coverage
-and test counts, and [reports/coverage/index.html](reports/coverage/index.html) has
-the per-class JaCoCo branch coverage.
-
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes and pull
-requests, and can also be started manually from the Actions tab. It checks Java
-17 and 26 using `./gradlew --no-daemon --console=plain --continue check`. This runs
-JUnit and REST Assured tests, the JaCoCo coverage minimum, Checkstyle, and SpotBugs
-for production and test sources. `--continue` lets independent checks finish even
-if another fails; any failure still fails the job. Each run uploads `build/reports/`
-as a `reports-java-17` or `reports-java-26` artifact, downloadable from the run's
-summary page in the Actions tab.
-
-### Unit tests (JUnit 6 + Mockito)
-
-Unit tests live in `src/test/java/edu/columbia/coms4156/ticketing/service/`, one
-class per service operation (`EventServiceTest`, `ReservationServiceTest`,
-`ReservationCancelServiceTest`). Each class uses `@ExtendWith(MockitoExtension.class)`
-and replaces the repositories with `@Mock` test doubles, so the business logic runs
-without a database. Shared setup is in each class's `@BeforeEach` method. Mockito is
-loaded as a Java agent at test startup (configured in `build.gradle`) so it does not
-need to attach itself dynamically on newer JDKs.
-
-`ReservationControllerIntegrationTest` uses MockMvc and the in-memory H2 database
-to check the confirm endpoint through Spring. `TicketingApplicationTests` checks
-that the application starts.
-
-### Configuration files
-
-| File | Configures |
-| --- | --- |
-| `build.gradle` | Dependencies and versions, JUnit platform, Mockito agent, JaCoCo minimum, Checkstyle, SpotBugs |
-| `src/test/resources/application.properties` | In-memory H2 database used by all Gradle tests |
-| `src/main/resources/application.properties` | PostgreSQL connection for running the service |
-| `config/checkstyle/checkstyle.xml` | Checkstyle rules (Google Java Style) |
-| `config/spotbugs/exclude.xml` | SpotBugs exclusions, each with a reason |
-| `postman/ticketing.postman_collection.json` | Postman requests, assertions, and variables |
-| `compose.yaml` | PostgreSQL container used by `bootRun` and the master test script |
-| `.github/workflows/ci.yml` | CI jobs on Java 17 and 26 |
-
-### API tests (REST Assured)
-
-`src/test/java/edu/columbia/coms4156/ticketing/api/TicketingApiTest.java` starts the
-service on a random port with the in-memory H2 database and sends real HTTP
-requests. It covers event search, reserve then confirm, reserve then cancel,
-overbooking, confirming an expired hold, and unknown events. Add new end-to-end
-scenarios there, using `given(api)` so each request targets the test server.
-
-### Static analysis (SpotBugs)
-
-SpotBugs runs at maximum effort and fails the build on any finding. If a finding
-is a false positive, add a `<Match>` to `config/spotbugs/exclude.xml` with a comment
-explaining why, rather than disabling the check. The current exclusions cover
-exposed-reference warnings on JPA entities and response records, and newlines in
-test JSON format strings.
-
-### Manual testing (Postman)
-
-Import `postman/ticketing.postman_collection.json` into Postman. Start PostgreSQL,
-load `seed.sql`, and run `./gradlew bootRun` as described in Operation 1 below.
-Then use **Run collection** to send the requests in order. "Reserve tickets" saves
-the new reservation ID, which the confirm and cancel requests reuse. Change the
-`baseUrl`, `eventId`, or `customerId` collection variables to target a different
-server or seed record. The master test script runs the same collection
-automatically with Newman.
-
-### Google Java Style
-
-Follow the [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html).
-The configuration is vendored from
-[Checkstyle 12.3.1's Google ruleset](https://github.com/checkstyle/checkstyle/blob/checkstyle-12.3.1/src/main/resources/google_checks.xml)
-to match the version in `build.gradle`. Keep these versions aligned when upgrading.
-The rules include:
-
-- Two-space block indentation and at least four extra spaces for continuation lines.
-- A 100-column line limit, with the Google ruleset's exceptions for imports,
-  package declarations, and other supported cases.
-- Explicit imports, with static imports first and alphabetically sorted groups.
-- Brace placement, naming, whitespace, and Javadoc checks.
-
-Run `./gradlew checkstyleMain checkstyleTest` before submitting changes, or run
-`./gradlew build` to include all checks. The upstream rules report warnings;
-`maxWarnings = 0` in `build.gradle` makes those violations fail the build.
-Open `build/reports/checkstyle/main.html` or `test.html` to see the affected files
-and lines. Checkstyle reports violations; use your editor to fix or format the code.
-The guide remains the reference for conventions Checkstyle cannot verify.
-
-The build requires at least 80% line coverage across all classes. Add tests with new
-code so the minimum keeps passing; the HTML coverage report shows which lines are
-untested.
-
-## Database recommendation
-
-**PostgreSQL is the recommended starting point.** Events, venues, showtimes, seats,
-users, and bookings have natural relationships. PostgreSQL's foreign keys help
-keep those relationships valid, and transactions let related booking changes
-succeed or fail together. For reserved seating, a unique constraint on the active
-allocation of a `(showtime_id, seat_id)` pair, combined with transactional booking
-logic, can prevent two customers from booking the same seat. A read of seat
-availability alone is not enough to prevent concurrent bookings. See PostgreSQL's
-[constraints documentation](https://www.postgresql.org/docs/current/ddl-constraints.html)
-and [transaction tutorial](https://www.postgresql.org/docs/current/tutorial-transactions.html).
-
-Start with a single PostgreSQL database when persistence is implemented. At that
-point, add Spring Data JPA, the PostgreSQL JDBC driver, and schema migrations.
-This scaffold has no database dependency, connection credentials, or schema,
-so setup does not depend on choosing or running a database.
-
-## Compatibility references
-
-- [Spring Boot system requirements](https://docs.spring.io/spring-boot/4.1/system-requirements.html)
-- [Spring Boot managed dependencies](https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html)
-- [Gradle Java compatibility](https://docs.gradle.org/current/userguide/compatibility.html)
-- [Checkstyle JRE requirements](https://checkstyle.org/#JRE_and_JDK)
+# Ticketing Service: DROP TABLE TEAMS;
+
+An event ticketing backend inspired by District and BookMyShow, built for COMS 4156
+(Advanced Software Engineering). The service owns its events, inventory, reservations, tickets,
+and entry scans, and enforces the rules around them:
+
+- **No overselling.** Inventory and reservation changes happen in one transaction, behind row
+  locks.
+- **Reservation state machine.** `HELD` → `CONFIRMED`, `EXPIRED`, or `CANCELLED`. Invalid
+  transitions are rejected.
+- **Hold expiry.** A background job releases holds that were never confirmed, so tickets are
+  not stuck during high-demand sales.
+- **Safe retries.** Idempotency keys (confirm) and scan IDs (ticket validation) make retried
+  requests return the original result instead of issuing tickets or admitting people twice.
+- **Single-use tickets.** Concurrent scans of one ticket at different gates admit exactly once.
+
+Two independent client programs, a **storefront** and a **gate scanner**, use the API. See
+[clients/README.md](clients/README.md).
+
+## Contents
+
+1. [Team](#team-drop-table-teams)
+2. [Quick start](#quick-start)
+3. [Cloud deployment](#cloud-deployment)
+4. [API documentation](#api-documentation) and [call order](#call-order-constraints)
+5. [Clients and multiple instances](#clients-and-multiple-client-instances)
+6. [Testing](#testing)
+7. [Static analysis and style](#static-analysis-and-style-checking)
+8. [Continuous integration](#continuous-integration)
+9. [Changes from the proposal](#changes-from-the-proposal)
+10. [Project structure and configuration](#project-structure-and-configuration-files)
+11. [Third-party code](#third-party-code)
+12. [Project management](#project-management)
+13. [AI usage](#ai-usage)
 
 ## Team: DROP TABLE TEAMS;
 
-- Aditya Unnikrishnan - au2325
-- Shubham Prashar - sp4540
-- Tyra Minnal Vinay - tl3441
-- Jun Hong - jyh2138
-- Madhav Rajkondawar - mr4650
-- Amelie Dequito - amd2398
+| Member | UNI | Owned |
+| --- | --- | --- |
+| Shubham Prashar | sp4540 | Operation 1 (search events) |
+| Amelie Dequito | amd2398 | Operation 2 (reserve tickets) |
+| Tyra Minnal Vinay | tl3441 | Operation 3 (confirm reservation), service-owned state |
+| Aditya Unnikrishnan | au2325 | Operation 4 (ticket validation), client programs, E2E tests, deployment |
+| Jun Hong | jyh2138 | Operation 5 (cancel reservation) |
+| Madhav Rajkondawar | mr4650 | Tooling, CI, test infrastructure, final submission |
 
+## Quick start
 
-## Operation 1: Search Events API
+Requirements: **Git**, **JDK 17 or 26**, and **Docker** (for the local PostgreSQL database).
+No separate Gradle installation is needed; the first build downloads Gradle and dependencies.
 
-### Overview
+```sh
+git clone https://github.com/oyeprashar/coms4156-group-project.git
+cd coms4156-group-project
 
-The Event Search API allows clients to search upcoming events using optional filters such as city, category, date range, ticket price, and event name.
-
-Events are retrieved from PostgreSQL using Spring Data JPA. Each response includes event information, venue details, pricing, and current ticket availability.
-
-### Endpoint
-
-```http
-GET /v1/events
+./gradlew clean build                  # compile, all tests, coverage, Checkstyle, SpotBugs, PMD
+docker compose up -d postgres          # PostgreSQL 17 on localhost:5433
+SEED_DATABASE=always ./gradlew bootRun # start the service and load sample data
 ```
 
-**Base URL:** `http://localhost:8080`
+Look for `Started TicketingApplication`; the API is at `http://localhost:8080`:
 
-### Query Parameters
-
-All parameters are optional.
-
-| Parameter | Type | Description | Default |
-|---|---|---|---|
-| `city` | String | Case-insensitive exact city match | All cities |
-| `category` | String | Case-insensitive exact category match | All categories |
-| `startDate` | Date (`YYYY-MM-DD`) | Events on or after this UTC date | No additional lower bound |
-| `endDate` | Date (`YYYY-MM-DD`) | Events on or before this UTC date | No upper bound |
-| `minPrice` | Decimal | Minimum desired ticket price | No minimum |
-| `maxPrice` | Decimal | Maximum desired ticket price | No maximum |
-| `keyword` | String | Case-insensitive partial match against event names | All names |
-| `page` | Integer | Zero-indexed page number | `0` |
-| `pageSize` | Integer | Number of events per page (1–100) | `10` |
-
-All supplied filters are combined using AND conditions.
-
-Price filtering uses range overlap: an event matches when its advertised minimum-to-maximum price range overlaps the requested price range.
-
-Only upcoming events are returned, sorted by start time and then event ID.
-
-### Running the Service
-
-**Prerequisites:**
-- Java 17
-- Docker and Docker Compose
-- PostgreSQL container configuration in `compose.yaml`
-
-**1. Start PostgreSQL**
-
-From the project root:
-
-```bash
-docker compose up -d postgres
+```sh
+curl "http://localhost:8080/v1/events?city=New%20York"
 ```
 
-**2. Populate the database**
+`SEED_DATABASE=always` loads [`db/seed.sql`](src/main/resources/db/seed.sql) on startup: 3
+venues, 5 entrance gates, 11 events with start times relative to now (including
+`evt_gate_demo`, which starts two hours after seeding so its tickets can be scanned), inventory,
+and a sample held reservation `res_demo_001` (customer `cust_001`). The seed is idempotent. You
+can also load it by hand:
+`docker compose exec -T postgres psql -U ticketing -d ticketing < src/main/resources/db/seed.sql`.
 
-The database tables are generated from the JPA entities when the Spring Boot application starts, using `spring.jpa.hibernate.ddl-auto=update`.
+Notes:
 
-For a fresh database, start the application once to create the tables, then load the sample data:
+- On Windows PowerShell, use `.\gradlew.bat`. If macOS/Linux reports `Permission denied`, run
+  `chmod +x gradlew`.
+- If port 8080 is busy: `PORT=8081 ./gradlew bootRun`.
+- If Gradle uses the wrong JDK, set `JAVA_HOME` to your JDK's directory and put
+  `$JAVA_HOME/bin` first on `PATH`.
+- Build an executable JAR with `./gradlew bootJar` and run it with
+  `java -jar build/libs/ticketing-0.0.1-SNAPSHOT.jar`, or build the container with
+  `docker build -t ticketing .`.
 
-```bash
-docker compose exec -T postgres \
-  psql -U ticketing -d ticketing \
-  < src/main/resources/db/seed.sql
+### IDE setup
+
+Open the repository root as a Gradle project, use the included wrapper, JDK 17 or 26 as the
+Gradle JVM, and Java language level 17. Delegate builds and tests to Gradle so Checkstyle,
+Mockito, and JaCoCo use the project configuration. VS Code uses the shared
+[.vscode/settings.json](.vscode/settings.json) with the Red Hat Java extension: it formats on
+save with the project's [Eclipse formatter profile](config/formatter/eclipse-java-google-style.xml)
+(Google style, 2-space indentation, 100 columns) and organizes imports to match Checkstyle.
+After pulling these settings, run **Developer: Reload Window**. Verify with
+`./gradlew checkstyleMain checkstyleTest`.
+
+### Java compatibility
+
+Compilation uses `--release 17`, so code is limited to Java 17 language features and APIs even
+when building on JDK 26. CI builds and tests on both Java 17 and 26.
+
+## Cloud deployment
+
+The service is deployed to **Google Cloud Run** with **Cloud SQL for PostgreSQL**:
+
+- **Service URL:** `TODO: paste the Cloud Run URL here after deploying`
+- Container: [`Dockerfile`](Dockerfile). Configuration comes only from environment variables
+  ([`application.properties`](src/main/resources/application.properties)). The database
+  password is stored in Secret Manager; there are no secrets in the repository.
+- Step-by-step instructions (create the database, store the secret, deploy, verify, give the
+  mentor access): **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+
+Check a deployment with `curl "$URL/v1/events"` and `bash scripts/run-e2e.sh --base-url "$URL"`.
+
+## API documentation
+
+All endpoints take and return JSON. Every request may include an `X-Client-Id` header
+identifying the client instance (see [below](#clients-and-multiple-client-instances)); the
+response echoes it. Timestamps are ISO-8601 with an offset, for example
+`2026-12-01T19:02:11.123Z`.
+
+| # | Method and path | Purpose | Success |
+| --- | --- | --- | --- |
+| 1 | `GET /v1/events` | Search upcoming events | 200 |
+| 2 | `POST /v1/reservations` | Hold tickets for 10 minutes | 201 |
+| 3 | `POST /v1/reservations/{reservationId}/confirm` | Confirm a hold and issue tickets | 200 |
+| 4 | `POST /v1/validate-ticket` | Verify or redeem a ticket at an entrance | 200 |
+| 4b | `GET /v1/scanners/{scannerId}/scans` | Read one scanner instance's scans | 200 |
+| 5 | `POST /v1/reservations/{reservationId}/cancel` | Release a hold | 200 |
+
+A Postman collection with example requests and assertions for every endpoint is in
+[`postman/ticketing.postman_collection.json`](postman/ticketing.postman_collection.json).
+
+### Call order constraints
+
+```
+GET /v1/events ──► POST /v1/reservations ──► HELD ─┬─► POST …/confirm ──► CONFIRMED ──► tickets
+                                                   ├─► POST …/cancel  ──► CANCELLED
+                                                   └─► (10 minutes pass) ─► EXPIRED
+tickets ──► POST /v1/validate-ticket (VERIFY any number of times) ──► REDEEM once ──► ALREADY_USED
 ```
 
-The seed script includes sample venues, events, and ticket inventory. It can be rerun without duplicating existing records.
+- `confirm` and `cancel` need a `reservationId` returned by `POST /v1/reservations`, and the
+  same `customerId` that made it. Only a `HELD` reservation can be confirmed or cancelled.
+- Never call `cancel` after `confirm` (409 `RESERVATION_ALREADY_CONFIRMED`), or `confirm`
+  after `cancel` (409 `RESERVATION_CANCELLED`). After the 10-minute hold window, both return
+  409 `RESERVATION_EXPIRED` (the background job or a confirm attempt marks the hold `EXPIRED`
+  and returns its tickets to inventory).
+- `confirm` may be repeated with the **same** `idempotencyKey` (it returns the same tickets);
+  a different key on a confirmed reservation is 409 `ALREADY_CONFIRMED`.
+- `POST /v1/validate-ticket` needs a ticket ID issued by `confirm`, and is only `ADMIT`/`VALID`
+  inside the event's entry window (24 hours before the start until 12 hours after). `REDEEM`
+  succeeds once per ticket. A retry must reuse the same `scanId`; every new physical scan must
+  use a new `scanId`.
+- `GET /v1/scanners/{scannerId}/scans` reflects earlier `validate-ticket` calls from that
+  scanner.
 
-**3. Run the Spring Boot application**
+### Common error responses
 
-```bash
-./gradlew bootRun
-```
+| Status | When | Body |
+| --- | --- | --- |
+| 400 | Missing or invalid input | `{"error": "..."}`, or `{"error": "INVALID_REQUEST", "message": "..."}` for Operation 4 |
+| 403 | `customerId` does not own the reservation | `{"error": "RESERVATION_NOT_OWNED", "reservationId": "..."}` |
+| 404 | Unknown event or reservation | `{"error": "RESERVATION_NOT_FOUND", ...}`, or Spring's standard error body for an unknown event |
+| 409 | Request conflicts with current state | `{"error": "<CODE>", ...}`, codes listed per operation |
+| 500 | Unexpected server error | Spring's standard error body |
 
-The API is accessible at `http://localhost:8080`.
+---
 
-The local PostgreSQL container is exposed on port `5433`, as configured in `compose.yaml`.
+### Operation 1: Search events, `GET /v1/events`
 
-### Example Requests
+Returns upcoming events (start time after now) matching optional filters, with venue, pricing,
+and current availability, sorted by start time then event ID. Read-only.
 
-**1. Retrieve upcoming events**
+| Query parameter | Type | Description | Default |
+| --- | --- | --- | --- |
+| `city` | string | Case-insensitive exact city match | all |
+| `category` | string | Case-insensitive exact category match | all |
+| `startDate` | date `YYYY-MM-DD` | Events on or after this UTC date | none |
+| `endDate` | date `YYYY-MM-DD` | Events on or before this UTC date | none |
+| `minPrice` | decimal ≥ 0 | Event's price range must reach at least this price | none |
+| `maxPrice` | decimal ≥ 0 | Event's price range must start at or below this price | none |
+| `keyword` | string | Case-insensitive substring of the event name; `%` and `_` are literal | all |
+| `page` | integer ≥ 0 | Zero-based page | `0` |
+| `pageSize` | integer 1 to 100 | Events per page | `10` |
 
-```bash
-curl "http://localhost:8080/v1/events"
-```
+Filters are combined with AND. Price filtering uses range overlap.
 
-Returns the first 10 upcoming events.
-
-**2. Filter by city**
-
-```bash
-curl "http://localhost:8080/v1/events?city=Chicago"
-```
-
-Returns upcoming events hosted in Chicago.
-
-**3. Combine city and category**
-
-```bash
-curl "http://localhost:8080/v1/events?city=New%20York&category=concert"
-```
-
-Returns upcoming concerts in New York.
-
-**4. Search by keyword**
-
-```bash
-curl "http://localhost:8080/v1/events?keyword=Coldplay"
-```
-
-Returns upcoming events whose names contain `Coldplay`.
-
-**5. Search by date range**
-
-```bash
-curl "http://localhost:8080/v1/events?startDate=2026-11-01&endDate=2026-12-05"
-```
-
-Returns events occurring within the specified UTC date range.
-
-**6. Search by ticket price**
-
-```bash
-curl "http://localhost:8080/v1/events?minPrice=100&maxPrice=150"
-```
-
-Returns events whose ticket price ranges overlap $100–$150.
-
-**7. Pagination**
-
-```bash
-curl "http://localhost:8080/v1/events?page=1&pageSize=3"
-```
-
-Returns the second page, containing up to three events.
-
-### Example Successful Response
-
-**HTTP 200 OK**
+**200 OK**
 
 ```json
 {
@@ -516,140 +194,97 @@ Returns the second page, containing up to three events.
       "eventId": "evt_001",
       "name": "Coldplay Live",
       "category": "concert",
-      "venue": {
-        "venueId": "venue_001",
-        "name": "Madison Square Garden",
-        "city": "New York"
-      },
-      "startTime": "2026-11-16T00:30:00Z",
-      "ticketAvailability": {
-        "available": true,
-        "availableCount": 842
-      },
-      "priceRange": {
-        "min": 85.00,
-        "max": 240.00,
-        "currency": "USD"
-      }
+      "venue": { "venueId": "venue_001", "name": "Madison Square Garden", "city": "New York" },
+      "startTime": "2026-12-15T19:00:00Z",
+      "ticketAvailability": { "available": true, "availableCount": 842 },
+      "priceRange": { "min": 85.00, "max": 240.00, "currency": "USD" }
     }
   ],
   "count": 1
 }
 ```
 
-The `events` array contains the current page of results. The `count` field represents the total number of matching events across all pages.
+`count` is the total number of matches across all pages. No matches gives
+`{"events": [], "count": 0}` with 200.
 
-### Error Handling
+| Error | Example | Response |
+| --- | --- | --- |
+| 400 | `minPrice=300&maxPrice=100` | `{"error": "minPrice cannot exceed maxPrice"}` |
+| 400 | `minPrice=-10` | `{"error": "Prices cannot be negative"}` |
+| 400 | `startDate=2027-05-01&endDate=2026-11-01` | `{"error": "startDate cannot be after endDate"}` |
+| 400 | `page=-1`, `pageSize=0`, `pageSize=101` | `{"error": "Invalid pagination parameters"}` |
+| 400 | `page=abc`, `startDate=05-01-2027` | Spring's standard 400 body |
 
-Invalid search parameters return HTTP 400.
+Tables read: `events`, `venues`, `inventory`.
 
-| Scenario | Example | Response |
-|---|---|---|
-| Invalid price range | `minPrice=300&maxPrice=100` | `400 Bad Request` |
-| Negative price | `minPrice=-10` | `400 Bad Request` |
-| Invalid date range | `startDate=2027-05-01&endDate=2026-11-01` | `400 Bad Request` |
-| Negative page | `page=-1` | `400 Bad Request` |
-| Invalid page size | `pageSize=0` or `pageSize=101` | `400 Bad Request` |
-| Invalid parameter format | `page=abc` | `400 Bad Request` |
+---
 
-**Example invalid request:**
+### Operation 2: Reserve tickets, `POST /v1/reservations`
 
-```bash
-curl -i "http://localhost:8080/v1/events?minPrice=300&maxPrice=100"
-```
+Holds tickets for an upcoming event for **10 minutes**. The event's inventory row is locked, the
+requested quantity is subtracted, and a `HELD` reservation is stored, all in one transaction, so
+two requests cannot get the same last tickets.
 
-**Response:**
-
-```json
-{
-  "error": "minPrice cannot exceed maxPrice"
-}
-```
-
-Invalid parameter types are rejected by Spring's request parameter binding; their error response body may differ from the example above.
-
-### No Matching Events
-
-A valid search that produces no matching events returns HTTP 200 with an empty array.
-
-```bash
-curl "http://localhost:8080/v1/events?city=Los%20Angeles"
-```
-
-**Response:**
-
-```json
-{
-  "events": [],
-  "count": 0
-}
-```
-
-### Data and Side Effects
-
-- **Database:** PostgreSQL
-- **Database tables:** `events`, `venues`, `inventory`
-- **Persistence:** Spring Data JPA
-- **Read-only:** This endpoint does not create, update, reserve, or delete tickets or events.
-- **Availability:** Retrieved from the inventory table at
-
-
-## Operation 3: Confirm Reservation API
-
-### Overview
-
-The Confirm Reservation API turns a held reservation into issued tickets. It checks that
-the reservation belongs to the caller and is still within its hold window, then marks it
-`CONFIRMED` and creates one ticket per reserved seat in the same transaction.
-
-Payment is out of scope: the service stores the client's payment reference but does not
-verify it.
-
-### Endpoint
-
-```http
-POST /v1/reservations/{reservationId}/confirm
-```
-
-### Request Body
+**Request body** (all required)
 
 | Field | Type | Description |
-|---|---|---|
-| `customerId` | String | Customer that owns the reservation |
-| `paymentReference` | String | Client-supplied payment reference, stored as-is |
-| `idempotencyKey` | String | Key identifying this confirmation attempt for safe retries |
-
-All three fields are required.
-
-### Behavior
-
-- **Ownership:** the reservation's `customerId` must match the request.
-- **Hold window:** a `HELD` reservation can be confirmed only before its `expiresAt` time.
-  If the hold has expired, the reservation is marked `EXPIRED`, its tickets are returned
-  to the event's available inventory, and the request is rejected. The expiry is saved
-  even though the request fails, so the tickets are released exactly once.
-- **Safe retries:** repeating a successful confirmation with the same `idempotencyKey`
-  returns the original tickets and confirmation time without issuing new tickets. A
-  different key on an already confirmed reservation is rejected.
-- **Concurrency:** the reservation row is locked (`SELECT ... FOR UPDATE`) for the whole
-  confirmation, so simultaneous requests are applied one at a time.
-- **Inventory:** confirming does not change inventory, because tickets were already held
-  when the reservation was created.
-
-### Example Request
+| --- | --- | --- |
+| `eventId` | string | Event to reserve |
+| `quantity` | integer ≥ 1 | Number of tickets |
+| `customerId` | string | Customer who will own the reservation |
 
 ```bash
-curl -X POST "http://localhost:8080/v1/reservations/res_demo_001/confirm" \
+curl -X POST http://localhost:8080/v1/reservations -H "Content-Type: application/json" \
+  -d '{"eventId": "evt_001", "quantity": 2, "customerId": "cust_456"}'
+```
+
+**201 Created**
+
+```json
+{
+  "reservationId": "res_8c0e1c8e-6a7b-4bb0-9f0d-2f3b1c9a7d10",
+  "eventId": "evt_001",
+  "quantity": 2,
+  "status": "HELD",
+  "expiresAt": "2026-12-01T19:12:11.123Z",
+  "remainingTickets": 840
+}
+```
+
+| Status | `error` | When |
+| --- | --- | --- |
+| 400 | `Invalid reservation request` | Body missing, `eventId`/`customerId` missing or blank, `quantity` ≤ 0 |
+| 400 | (Spring standard body) | Malformed JSON or wrong type, e.g. `"quantity": "two"` |
+| 404 | (Spring standard body, `"status": 404`) | No event has this ID |
+| 409 | `INSUFFICIENT_AVAILABILITY` | Fewer tickets available than requested; body also has `requestedQuantity` and `availableQuantity`; inventory unchanged |
+| 409 | `EVENT_ALREADY_STARTED` | The event has started or ended; body has `eventId` |
+
+Tables: `events` (read), `inventory` (locked and decremented), `reservations` (insert).
+
+---
+
+### Operation 3: Confirm reservation, `POST /v1/reservations/{reservationId}/confirm`
+
+Turns a held reservation into issued tickets. The reservation row is locked (`SELECT ... FOR
+UPDATE`). If it belongs to the caller and is still `HELD` within its hold window, it is marked
+`CONFIRMED` and one ticket per seat is created in the same transaction. Payment is out of scope:
+the client's payment reference is stored but not verified.
+
+**Request body** (all required)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customerId` | string | Must own the reservation |
+| `paymentReference` | string | Client-supplied payment reference, stored as-is |
+| `idempotencyKey` | string | Identifies this confirmation for safe retries |
+
+```bash
+curl -X POST http://localhost:8080/v1/reservations/res_demo_001/confirm \
   -H "Content-Type: application/json" \
   -d '{"customerId": "cust_001", "paymentReference": "PAY_123", "idempotencyKey": "demo-key-1"}'
 ```
 
-`res_demo_001` is a sample `HELD` reservation in `seed.sql` for trying this endpoint
-before the reservation API (Operation 2) is available.
-
-### Example Successful Response
-
-**HTTP 200 OK**
+**200 OK**
 
 ```json
 {
@@ -660,86 +295,179 @@ before the reservation API (Operation 2) is available.
     { "ticketId": "tkt_0c9e5b1e-6d0a-4b3f-9f53-1f7a2c4e8d11" },
     { "ticketId": "tkt_7a41d2c8-3e5f-4c6b-8d9a-2b1e0f3c5a77" }
   ],
-  "confirmedAt": "2026-10-25T16:55:02.123Z"
+  "confirmedAt": "2026-12-01T19:05:02.123Z"
 }
 ```
 
-### Error Responses
+Behaviour:
 
-| HTTP status | `error` | When |
-|---|---|---|
-| 400 | Message naming the required fields | A request field is missing or blank |
-| 403 | `RESERVATION_NOT_OWNED` | `customerId` does not match the reservation |
-| 404 | `RESERVATION_NOT_FOUND` | No reservation has this ID |
-| 409 | `RESERVATION_EXPIRED` | The hold window has passed |
-| 409 | `RESERVATION_CANCELLED` | The reservation was cancelled |
+- **Expired hold:** if the hold window has passed, the reservation is marked `EXPIRED`, its
+  tickets go back into inventory, and the request fails. The expiry is saved even though the
+  request fails, so tickets are released exactly once.
+- **Safe retries:** the same `idempotencyKey` returns the original tickets and time.
+- Inventory does not change on confirm, since the tickets were already held.
+
+| Status | `error` | When |
+| --- | --- | --- |
+| 400 | `customerId, paymentReference, and idempotencyKey are required` | A field is missing or blank |
+| 403 | `RESERVATION_NOT_OWNED` | `customerId` does not match |
+| 404 | `RESERVATION_NOT_FOUND` | Unknown reservation |
+| 409 | `RESERVATION_EXPIRED` | Hold window passed |
+| 409 | `RESERVATION_CANCELLED` | Reservation was cancelled |
 | 409 | `ALREADY_CONFIRMED` | Already confirmed with a different idempotency key |
 
-Error bodies include the reservation ID, for example:
+Error bodies: `{"error": "RESERVATION_EXPIRED", "reservationId": "res_789"}`. Tables:
+`reservations` (update), `tickets` (insert), `inventory` (only when an expired hold is
+released).
+
+---
+
+### Operation 4: Validate tickets, `POST /v1/validate-ticket`
+
+Used by entrance scanners. Checks a scanned ticket and, in `REDEEM` mode, marks it used.
+Every processed scan returns **HTTP 200 with a result code**; HTTP errors are used only for
+malformed requests (400) and scan ID conflicts (409).
+
+**Request body**
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `ticketId` | yes | Scanned ticket ID |
+| `eventId` | yes | Event this entrance is admitting |
+| `scannerId` | yes | ID of the scanner instance sending the scan (stored with the scan) |
+| `scanId` | yes | Client-generated ID for this scan. Reuse it **only** to retry the same request. |
+| `mode` | yes | `REDEEM` (admit and mark used) or `VERIFY` (check only); case-insensitive |
+| `reservationId` | no | For group tickets: the ticket must belong to this reservation |
+| `gateId` | no | Gate the scanner stands at; must be a gate of the event's venue |
+| `clientTimestamp` | no | Scanner clock time, ISO-8601 with offset; stored for auditing only (decisions always use server time) |
+
+All ID fields are 1 to 64 characters after trimming. Blank optional fields count as not sent.
+
+**Checks, in order; the first failure decides the result:**
+
+| # | Check | Result if it fails |
+| --- | --- | --- |
+| 1 | The ticket exists | `NOT_FOUND` |
+| 2 | It is for `eventId` | `WRONG_EVENT` |
+| 3 | If `reservationId` was sent, the ticket belongs to it | `WRONG_RESERVATION` |
+| 4 | The ticket is not cancelled and its reservation is still `CONFIRMED` | `CANCELLED` |
+| 5 | The ticket has not been redeemed (checked in both modes) | `ALREADY_USED` |
+| 6 | If `gateId` was sent, the gate is at the event's venue | `WRONG_GATE` |
+| 7 | Now is within the entry window: 24 h before start to 12 h after (configurable) | `NOT_YET_VALID` / `EXPIRED` |
+| ✓ | All checks pass | `VALID` (VERIFY, ticket unchanged) or `ADMIT` (REDEEM, ticket now used) |
+
+```bash
+curl -X POST http://localhost:8080/v1/validate-ticket -H "Content-Type: application/json" \
+  -H "X-Client-Id: gate-scanner-msg-north" \
+  -d '{"ticketId": "tkt_0c9e...", "eventId": "evt_gate_demo", "scannerId": "msg-north-1",
+       "scanId": "msg-north-1-000042", "mode": "REDEEM",
+       "clientTimestamp": "2026-12-01T19:44:20.887Z", "gateId": "gate-msg-north"}'
+```
+
+**200 OK, `ADMIT`**
 
 ```json
 {
-  "error": "RESERVATION_EXPIRED",
-  "reservationId": "res_789"
+  "result": "ADMIT",
+  "ticketId": "tkt_0c9e...",
+  "eventId": "evt_gate_demo",
+  "mode": "REDEEM",
+  "scanId": "msg-north-1-000042",
+  "scannerId": "msg-north-1",
+  "gate": "gate-msg-north",
+  "serverRedemptionTime": "2026-12-01T19:44:21.002Z",
+  "serverTime": "2026-12-01T19:44:21.002Z",
+  "replayed": false
 }
 ```
 
-### Data and Side Effects
+**200 OK, `ALREADY_USED`** (another scan of the same ticket)
 
-- **Database tables:** `reservations` (reads and updates status), `tickets` (inserts),
-  `inventory` (adds tickets back only when an expired hold is found)
-- **Ticket states:** issued tickets start as `ISSUED`; ticket verification (Operation 4)
-  reads them from the `tickets` table.
-- **Reservation states:** `HELD`, `CONFIRMED`, `EXPIRED`, `CANCELLED`. The reservation
-  table is shared with Operations 2 and 5.
-
-## Operation 5: Cancel Reservation API
-
-### Overview
-
-The Cancel Reservation API allows clients to release a held reservation before it is
-confirmed. It verifies that the reservation belongs to the caller and is currently in
-the `HELD` state, updates its status to `CANCELLED`, and returns the reserved tickets back
-to the event's available inventory in a single transaction.
-
-Once cancelled, tickets are immediately available for other customers to reserve.
-
-### Endpoint
-
-```http
-POST /v1/reservations/{reservationId}/cancel
+```json
+{
+  "result": "ALREADY_USED",
+  "ticketId": "tkt_0c9e...",
+  "eventId": "evt_gate_demo",
+  "mode": "REDEEM",
+  "scanId": "msg-south-2-000007",
+  "scannerId": "msg-south-2",
+  "gate": "gate-msg-north",
+  "firstRedemptionTime": "2026-12-01T19:44:21.002Z",
+  "serverTime": "2026-12-01T19:45:03.517Z",
+  "replayed": false
+}
 ```
 
-### Request Body
+Response fields: `result`, `ticketId`, `eventId`, `mode`, `scanId`, `scannerId`, `serverTime`,
+and `replayed` are always present. `gate` and `serverRedemptionTime` appear for `ADMIT`;
+`gate` (of the first redemption) and `firstRedemptionTime` appear for `ALREADY_USED`. Other
+fields are omitted when they do not apply.
 
-| Field | Type | Description |
-|---|---|---|
-| `customerId` | String | Customer that owns the reservation |
+Behaviour:
 
-`customerId` is required.
+- **Safe retries:** every scan is stored under its `scanId`. Sending the same `scanId` again
+  with the same ticket, event, scanner, mode, gate, and reservation returns the stored result
+  with `"replayed": true`. A scanner that lost the response to a successful `ADMIT` gets `ADMIT`
+  again, not `ALREADY_USED`.
+- **Concurrency:** the ticket row is locked for the whole request, so when several scanners
+  redeem the same ticket at once, exactly one gets `ADMIT`.
+- **Audit:** the ticket stores the time, gate, and scanner of its redemption, and every scan
+  (including rejected ones) is stored in `ticket_scans`.
 
-### Behavior
+| Status | `error` | When |
+| --- | --- | --- |
+| 400 | `INVALID_REQUEST` (`message` names the field) | Body missing or not JSON; required field missing or blank; ID over 64 characters; `mode` not VERIFY/REDEEM; malformed `clientTimestamp` |
+| 409 | `SCAN_ID_CONFLICT` (with `scanId` and `message`) | `scanId` already used for a different scan, or two requests with the same new `scanId` arrived at once (retry to get the stored result) |
 
-- **Ownership:** The reservation's `customerId` must match the request. If another
-  customer attempts to cancel the reservation, the request is rejected with `403 Forbidden`.
-- **Hold state:** Only `HELD` reservations can be cancelled. If a reservation is already
-  confirmed, it cannot be cancelled and is rejected with `409 Conflict`.
-- **Inventory restoration:** When successfully cancelled, the reservation's quantity of
-  tickets is atomically added back to the event's available inventory.
-- **Concurrency:** The reservation row is locked (`SELECT ... FOR UPDATE`) during the
-  transaction to prevent race conditions from releasing tickets more than once.
+Tables: `tickets` (locked; updated on ADMIT), `ticket_scans` (insert), `venue_gates`,
+`reservations`, `events` (read).
 
-### Example Request
+#### Operation 4b: Scanner activity, `GET /v1/scanners/{scannerId}/scans`
+
+Returns what one scanner instance has sent, so a scanner can reconcile its local log at the end
+of a shift.
+
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `scannerId` (path) | Scanner instance ID, 1 to 64 characters | required |
+| `eventId` (query) | Only scans for this event | all events |
+| `limit` (query) | Number of most recent scans to list, 1 to 500 (totals are not limited) | `50` |
+
+```json
+{
+  "scannerId": "msg-north-1",
+  "eventId": "evt_gate_demo",
+  "totalScans": 3,
+  "resultCounts": { "ADMIT": 2, "NOT_FOUND": 1 },
+  "scans": [
+    {
+      "scanId": "msg-north-1-000043", "ticketId": "tkt_fake", "eventId": "evt_gate_demo",
+      "gateId": "gate-msg-north", "mode": "REDEEM", "result": "NOT_FOUND",
+      "clientTimestamp": "2026-12-01T19:46:00Z", "serverTime": "2026-12-01T19:46:00.120Z"
+    }
+  ]
+}
+```
+
+A scanner with no scans gets `totalScans: 0` and empty lists. Errors: 400 `INVALID_REQUEST`
+for `limit` outside 1 to 500 or not a number, and for a scanner or event ID over 64 characters.
+
+---
+
+### Operation 5: Cancel reservation, `POST /v1/reservations/{reservationId}/cancel`
+
+Releases a `HELD` reservation. The reservation row is locked, its status becomes `CANCELLED`,
+and its tickets are added back to inventory with an atomic update, so repeated or concurrent
+cancellations can never release tickets twice.
+
+**Request body:** `{"customerId": "cust_001"}` (required)
 
 ```bash
-curl -X POST "http://localhost:8080/v1/reservations/res_demo_001/cancel" \
-  -H "Content-Type: application/json" \
-  -d '{"customerId": "cust_001"}'
+curl -X POST http://localhost:8080/v1/reservations/res_demo_001/cancel \
+  -H "Content-Type: application/json" -d '{"customerId": "cust_001"}'
 ```
 
-### Example Successful Response
-
-**HTTP 200 OK**
+**200 OK**
 
 ```json
 {
@@ -751,35 +479,234 @@ curl -X POST "http://localhost:8080/v1/reservations/res_demo_001/cancel" \
 }
 ```
 
-### Error Responses
+| Status | `error` | When |
+| --- | --- | --- |
+| 400 | `customerId is required` | `customerId` missing or blank |
+| 403 | `RESERVATION_NOT_OWNED` | `customerId` does not match |
+| 404 | `RESERVATION_NOT_FOUND` | Unknown reservation |
+| 409 | `RESERVATION_ALREADY_CONFIRMED` | Already confirmed |
+| 409 | `RESERVATION_EXPIRED` | Hold expired (tickets were already released) |
+| 409 | `RESERVATION_ALREADY_CANCELLED` | Already cancelled |
 
-| HTTP status | `error` | When |
-|---|---|---|
-| 400 | `customerId is required` | `customerId` is missing or blank |
-| 403 | `RESERVATION_NOT_OWNED` | `customerId` does not match the reservation |
-| 404 | `RESERVATION_NOT_FOUND` | No reservation exists with this ID |
-| 409 | `RESERVATION_ALREADY_CONFIRMED` | The reservation has already been confirmed |
+Error bodies include `reservationId`. Tables: `reservations` (update), `inventory` (increment).
 
-Error bodies for domain errors include the reservation ID:
+### Background job: hold expiry
 
-```json
-{
-  "error": "RESERVATION_NOT_OWNED",
-  "reservationId": "res_demo_001"
-}
+Every 30 seconds (`HOLD_SWEEP_INTERVAL`), `HoldExpiryService` finds `HELD` reservations whose
+`expiresAt` has passed, locks them, marks them `EXPIRED`, and returns their tickets to
+inventory. It runs inside the service and has no endpoint.
+
+## Clients and multiple client instances
+
+The [`clients/`](clients/) directory contains two client programs, documented in
+**[clients/README.md](clients/README.md)** (what they do, how to build and run them, how to
+connect them to the cloud service):
+
+- **Storefront** (search, hold, pay, confirm, cancel, best-price selection, local order book).
+- **Gate scanner** (validates and redeems tickets at an entrance, drives a simulated turnstile,
+  retries safely, queues scans when offline, reconciles with the service).
+
+They share no code with the service and use only the documented API.
+
+**How the service tells client instances apart.** Many instances of each client can run at once
+on different machines:
+
+1. **`X-Client-Id` header.** Each client instance sends a stable ID (generated on first run
+   and saved, or set with `--instance` / `--scanner-id`). `ClientIdentificationFilter` adds it to
+   every log line for the request (`[client=storefront-1a2b3c4d]`), logs one access line per
+   request, and echoes it in the response. Requests can always be traced to the instance that
+   sent them.
+2. **Data ownership.** Reservations are stored with the `customerId` that made them, and
+   confirm and cancel are rejected (403) for anyone else. Scans and redemptions are stored with
+   the `scannerId` that sent them, and `GET /v1/scanners/{scannerId}/scans` returns one
+   instance's own activity.
+3. **Request identity.** Idempotency keys and scan IDs identify individual requests, so a
+   retry from one instance is never confused with a new request from another.
+4. **Consistency under concurrency.** Row locks guarantee one winner when instances compete
+   for the last tickets or for the same ticket at two gates. This is tested with 8 threads,
+   with two REST clients, and with two client processes (E2E-07).
+
+## Testing
+
+| Level | Where | Count |
+| --- | --- | --- |
+| Unit (Mockito test doubles) | `src/test/.../service`, `config`, `entity` | 173 (with class tests) |
+| Class tests | `TicketValidationScenarioUnitTest`, `TicketEntityTest`, filter class tests | included above |
+| Internal integration (H2) | `src/test/.../integration`, `TicketValidationScenarioIntegrationTest`, `ReservationControllerIntegrationTest` | 46 |
+| External integration (PostgreSQL via Testcontainers) | `integration/PostgresIntegrationTest` | 5 |
+| API (REST Assured, real HTTP) | `src/test/.../api` | 81 |
+| Postman/Newman (live service + PostgreSQL) | `postman/` | 18 requests, 24 assertions |
+| Client unit tests | `clients/*/src/test` | 33 |
+| Client/service end-to-end | `clients/e2e`, checklist in [docs/E2E_CHECKLIST.md](docs/E2E_CHECKLIST.md) | 12 |
+
+- **Equivalence partitions and boundaries** for every unit and endpoint, with the mapping from
+  partitions to tests, the test grouping and shared fixtures, test reuse (one scenario suite run
+  with test doubles and with real repositories), and what each integration test integrates:
+  **[docs/TESTING.md](docs/TESTING.md)**.
+- **End-to-end tests** (automated, plus a manual checklist with exact inputs and expected
+  outputs): **[docs/E2E_CHECKLIST.md](docs/E2E_CHECKLIST.md)**.
+- **Coverage:** the build fails below 80% line or **80% branch** coverage. Current: **94.9%
+  branch**, 97.9% line. Reports: [reports/coverage/index.html](reports/coverage/index.html),
+  [reports/summary.txt](reports/summary.txt).
+
+### Running tests
+
+| Command | What it runs |
+| --- | --- |
+| `./gradlew test` | All service unit, class, integration, and API tests, plus the JaCoCo report |
+| `./gradlew check` | `test` plus coverage minimums, Checkstyle, SpotBugs, and PMD |
+| `./gradlew -p clients build` | Both clients and their unit tests |
+| `bash scripts/run-e2e.sh` | Starts PostgreSQL and the service, runs the client E2E suite, writes `reports/e2e/` |
+| `bash scripts/run-e2e.sh --base-url URL` | The E2E suite against a running (e.g. cloud) service |
+| `bash scripts/run-all-tests.sh` | Everything: `clean check`, then the live stage (Newman and client E2E against PostgreSQL), then copies all reports to `reports/` and writes `reports/summary.txt` |
+| `bash scripts/run-all-tests.sh --skip-live` | Only the Gradle stage (no Docker or Node.js needed) |
+
+The PostgreSQL integration test needs Docker and is skipped without it. On macOS with Docker
+Desktop, enable "Allow the default Docker socket to be used" or export
+`DOCKER_HOST=unix://$HOME/.docker/run/docker.sock` and
+`TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. The live stage also needs Node.js
+(for `npx newman`).
+
+Manual API testing: import `postman/ticketing.postman_collection.json` into Postman, set
+`baseUrl`, and use **Run collection**. Requests run in order, and later requests reuse the
+reservation and ticket IDs saved by earlier ones.
+
+## Static analysis and style checking
+
+- **Bug finders:** SpotBugs (max effort) and PMD (bug-finding rule set
+  [`config/pmd/bug-rules.xml`](config/pmd/bug-rules.xml)), plus an AI-assisted code review.
+  Both tools run in `./gradlew check` and CI and fail the build on any finding. Tools, rule sets,
+  disabled checks with reasons, **before/after reports**, and every bug fixed:
+  **[docs/STATIC_ANALYSIS.md](docs/STATIC_ANALYSIS.md)**. Reports are in
+  [reports/static-analysis/](reports/static-analysis/), [reports/pmd/](reports/pmd/), and
+  [reports/spotbugs/](reports/spotbugs/).
+- **Style:** Checkstyle 12.3.1 with the **Google Java Style** rule set
+  ([`config/checkstyle/checkstyle.xml`](config/checkstyle/checkstyle.xml), vendored from
+  [Checkstyle 12.3.1's google_checks.xml](https://github.com/checkstyle/checkstyle/blob/checkstyle-12.3.1/src/main/resources/google_checks.xml)),
+  on main and test code, with `maxWarnings = 0`. Reports for the current code:
+  [reports/checkstyle/main.html](reports/checkstyle/main.html) and
+  [test.html](reports/checkstyle/test.html) (both clean). Rules include two-space indentation,
+  a 100-column limit, sorted imports, naming, and Javadoc on public types and methods.
+- **Internal documentation:** every package has a `package-info.java`, and public classes and
+  methods have Javadoc explaining their behaviour, inputs, and errors.
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push, every pull request,
+and manually (Actions tab > Run workflow):
+
+| Job | Runs |
+| --- | --- |
+| `checks` (Java 17 and 26) | `./gradlew --continue check`: unit, class, integration (including PostgreSQL via Testcontainers), and API tests; JaCoCo line and branch minimums; Checkstyle; SpotBugs; PMD |
+| `clients` | `./gradlew -p clients build`: both clients and their unit tests |
+| `e2e` | Starts PostgreSQL (service container) and the service with seed data, then runs the Postman collection with Newman and the client E2E suite |
+
+Each job uploads its reports as artifacts, downloadable from the run's summary page. Reports
+from CI runs, including the run for the tagged release, are committed under
+[reports/ci/](reports/ci/) (the README there explains how to add them).
+To build and test exactly as CI does: `./gradlew --no-daemon --continue check` and
+`./gradlew --no-daemon -p clients build`.
+
+## Changes from the proposal
+
+| Proposal | Final implementation | Reason |
+| --- | --- | --- |
+| Op 4 endpoint `/v1/validate-ticket`; Part 3 says `/v1/ticket-validations` | `/v1/validate-ticket` | The two sections of the proposal disagreed; we kept the Operation 4 definition. |
+| Op 4 result codes | Added `WRONG_RESERVATION` and `CANCELLED` | The proposal's check (3) (reservation mismatch) and check (4) (cancelled or released ticket) had no matching code. `EXPIRED` now means only that the entry window has closed. |
+| Op 4 gate check | Gates are stored per venue (`venue_gates`); a gate from another venue gives `WRONG_GATE`; `gateId` is optional | Makes "valid gate" checkable by the service. |
+| Op 4 retries | `scanId` makes retries return the stored result; added `GET /v1/scanners/{scannerId}/scans` | Part 3 requires scanner calls to be "safe to retry"; the activity endpoint lets scanner instances reconcile and shows per-instance tracking. |
+| Op 4 HTTP codes | Decisions return 200 with a result code | Scanners treat every decision the same way; HTTP errors are kept for malformed requests. |
+| Client 3 (optional payment service) | Payment orchestration is part of the storefront client | It needs exactly the same endpoints; payment stays out of the service's scope. |
+| Op 2 | Rejects events that have already started (409) | Found by static analysis; selling tickets for past events was a bug. |
+| Op 5 error codes | Added `RESERVATION_ALREADY_CANCELLED`; `RESERVATION_EXPIRED` now returned (was HTTP 500) | Found by static analysis. |
+| Service-owned logic "background process releases expired holds" | Implemented as `HoldExpiryService`/`HoldExpiryScheduler` in iteration 2 | It was missing after iteration 1. |
+| Unit testing: JUnit 6 | JUnit 6.0.3 (with Mockito, REST Assured, Testcontainers) | As proposed. |
+
+## Project structure and configuration files
+
+```text
+.
+├── build.gradle, settings.gradle, gradlew*      # Service build (Gradle wrapper)
+├── Dockerfile, .dockerignore                   # Cloud Run container
+├── compose.yaml                                # Local PostgreSQL 17 (port 5433)
+├── .github/workflows/ci.yml                    # CI: checks, clients, e2e
+├── config/checkstyle/checkstyle.xml            # Google Java Style rules
+├── config/pmd/bug-rules.xml                    # PMD bug-finding rules
+├── config/spotbugs/exclude.xml                 # SpotBugs exclusions (each justified)
+├── config/formatter/eclipse-java-google-style.xml
+├── postman/ticketing.postman_collection.json   # Postman/Newman API tests
+├── scripts/run-all-tests.sh, run-e2e.sh        # Master test script, E2E runner
+├── docs/                                       # TESTING, E2E_CHECKLIST, STATIC_ANALYSIS, DEPLOYMENT
+├── reports/                                    # Committed test, coverage, style, analysis, E2E, CI reports
+├── clients/                                    # Separate Gradle build: storefront, gate-scanner, e2e
+└── src/
+    ├── main/java/edu/columbia/coms4156/ticketing/
+    │   ├── TicketingApplication.java
+    │   ├── config/        # Clock bean, X-Client-Id filter, hold-expiry scheduler
+    │   ├── controller/    # HTTP routes and error mapping
+    │   ├── service/       # Business logic, domain errors, admission window
+    │   ├── entity/        # JPA entities (venues, gates, events, inventory, reservations, tickets, scans)
+    │   ├── repository/    # Spring Data JPA repositories
+    │   └── pojo/          # Request/response records
+    ├── main/resources/application.properties, db/seed.sql
+    └── test/java/edu/columbia/coms4156/ticketing/
+        ├── support/       # Shared fixtures and test doubles
+        ├── service/, config/, entity/   # Unit and class tests
+        ├── integration/   # Internal and external integration tests
+        ├── controller/    # MockMvc integration test (Operation 3)
+        └── api/           # REST Assured API tests
 ```
 
-### Data and Side Effects
+| Configuration file | Configures |
+| --- | --- |
+| `build.gradle` | Dependencies, Java 17 release, Mockito agent, JaCoCo line/branch minimums, Checkstyle, SpotBugs, PMD |
+| `src/main/resources/application.properties` | Database (env vars), seeding, entry window, hold sweep interval, log format |
+| `src/test/resources/application.properties` | In-memory H2 for tests; background job off |
+| `config/checkstyle/checkstyle.xml`, `config/pmd/bug-rules.xml`, `config/spotbugs/exclude.xml` | Style and bug-finder rules |
+| `compose.yaml` | Local PostgreSQL |
+| `Dockerfile` | Container image |
+| `.github/workflows/ci.yml` | CI jobs |
+| `postman/ticketing.postman_collection.json` | Postman requests, assertions, variables |
+| `clients/settings.gradle`, `clients/build.gradle` | Client build |
+| `.editorconfig`, `.vscode/settings.json` | Editor formatting |
 
-- **Database tables:** `reservations` (updates status to `CANCELLED`), `inventory` (increases `available_tickets` by the released quantity)
-- **Reservation states:** Transitions from `HELD` to `CANCELLED`.
-- **Inventory:** Returns tickets to inventory using an atomic update so availability counts stay consistent under concurrent traffic.
+## Third-party code
 
+No third-party source code is copied into the application or test code. Libraries (Spring Boot,
+Hibernate, PostgreSQL JDBC, Cloud SQL socket factory, JUnit, Mockito, REST Assured,
+Testcontainers, H2, Jackson) are fetched by Gradle from Maven Central and are not stored in the
+repository. These third-party files are included:
 
-## AI Usage
-This project uses AI tools to assist with code generation, documentation, and testing. The team has reviewed and validated all AI-generated content to ensure accuracy, security, and compliance with project requirements.
+| File | Source | Notes |
+| --- | --- | --- |
+| `config/checkstyle/checkstyle.xml` | [Checkstyle 12.3.1 `google_checks.xml`](https://github.com/checkstyle/checkstyle/blob/checkstyle-12.3.1/src/main/resources/google_checks.xml) | LGPL-2.1, unmodified rules |
+| `config/formatter/eclipse-java-google-style.xml` | [Google style guide Eclipse profile](https://github.com/google/styleguide/blob/eaa0a05ec282e893ba314f1e6aeb9ef9f6674249/eclipse-java-google-style.xml) | Adapted (blank-line rules) |
+| `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` | [Gradle wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html), Gradle 9.8.1 | Generated by `gradle wrapper` |
+| `config/pmd/bug-rules.xml` | References rules from [PMD 7.28.0](https://pmd.github.io/) categories | Written by us; rules come from PMD |
 
-### Tools Used
+## Project management
+
+Tasks are tracked on our GitHub Projects board, with an issue or task per piece of work, each
+assigned to the team member doing it, and linked pull requests that another member reviews
+before merging to `main` (protected branch):
+
+**Task board:** `TODO: paste the GitHub Projects URL here` (accessible to our mentor).
+
+## AI usage
+
+This project uses AI tools to help with code generation, documentation, and testing. The team
+reviewed and validated all AI-generated content for accuracy, security, and compliance with the
+project requirements.
+
+**How AI-generated code is marked.** Every file written or substantially edited by an AI tool
+starts with a comment naming the tool and model, for example
+`/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan. */`. Smaller
+AI-written changes inside human-written files are marked with a comment at the change. The same
+applies to test code, scripts, configuration, and documentation. Files without such a marking
+were written by team members, possibly with AI help as described below.
+
+### Tools used
+
 - **Aditya Unnikrishnan:** ChatGPT Codex for code generation and documentation assistance.
    Model used: GPT-6 Astra \
    01a13cf6-ea07-77a3-8cf0-395c9d26c937 (Project setup)
@@ -789,6 +716,30 @@ This project uses AI tools to assist with code generation, documentation, and te
    Context: 38% left (159,537 used / 258K)
 
    Codex acquired through free student offer from OpenAI.
+
+   **Second iteration: Claude Code (VS Code extension), model Claude Opus 5.5**
+   (`claude-opus-5-5`), through Aditya's own Anthropic account.
+   Session `2bcb87cf-c128-43fb-98c4-a6b739b58f3a`.
+   Total tokens: `TODO(Aditya): fill in from /cost or the Anthropic usage page`.
+
+   Prompt (summary): "Implement Operation 4 (ticket validation) from our proposal according to
+   the second-iteration rubric; add the separate, non-frontend clients described in Part 3 so
+   that they use the API to run part of their own program; record all AI usage; and fix any
+   missing documentation." The full proposal, the Operation 4 section, and the assignment text
+   with its rubric were attached.
+
+   What Claude did, all reviewed by Aditya:
+   - Implemented Operation 4 (`TicketController`, `TicketValidationService`,
+     `AdmissionPolicy`, `ScanMode`, `ValidationResult`, gate and scan entities and repositories)
+     and the scanner activity endpoint.
+   - Implemented the missing hold-expiry background job and the `X-Client-Id` filter.
+   - Ran PMD and an AI code review, then fixed the bugs found (see docs/STATIC_ANALYSIS.md).
+   - Wrote unit, class, integration (H2 and PostgreSQL), and API tests; shared fixtures; and the
+     partition documentation.
+   - Wrote the storefront and gate-scanner clients, their unit tests, and the E2E suite, the
+     runner script, and the checklist.
+   - Wrote the Dockerfile, deployment guide, and CI jobs, and rewrote this README.
+   - Made the seed data relative to the current time.
 
 - **Jun Hong:** Claude Sonnet 5.5 for code generation and documentation assistance.
 
@@ -825,17 +776,18 @@ This project uses AI tools to assist with code generation, documentation, and te
   generated output for correctness.
 
 - **Amelie Dequito:** ChatGPT (GPT-6) for implementation planning, code generation, debugging, unit testing, and documentation assistance.
-  
+
   Used ChatGPT to help implement Operation 2 (Reserve Tickets API), including controlled endpoints, reservation logic, and exception handling.
   Also used AI to fix compilation errors, resolve merge conflicts, and develop unit tests.
   Reviewed and adjusted generated code and verified functionality through Gradle tests.
-  
+
   Access: ChatGPT subscription.
 
-  
+  Total tokens: `TODO(Amelie): fill in`.
+
 - **Tyra Minnal Vinay:** Claude for implementation outline planning, debugging, unit testing, and documentation assistance.
 
-   Context Tokens: ~220k used of 1M
-  
-  Used Claude to help plan how to implement Operation 3 from our proposal, then reviewed approach and coordinated reservation table logic with      Amelie. Also used AI to fix compilation errors, debug a CI failure and assist with unit tests.
-  Reviewed changes before generating a Pull request. 
+  Context Tokens: ~220k used of 1M
+
+  Used Claude to help plan how to implement Operation 3 from our proposal, then reviewed approach and coordinated reservation table logic with Amelie. Also used AI to fix compilation errors, debug a CI failure and assist with unit tests.
+  Reviewed changes before generating a Pull request.

@@ -3,6 +3,9 @@ package edu.columbia.coms4156.ticketing.service;
 /** Indicates that a reservation requests more tickets than are available. */
 public class InsufficientAvailabilityException extends RuntimeException {
 
+  // Added for PMD MissingSerialVersionUID. AI Generated (Claude Code, Claude Opus 5.5).
+  private static final long serialVersionUID = 1L;
+
   private final int requestedQuantity;
   private final int availableQuantity;
 

@@ -48,14 +48,14 @@ public class EventService {
 
 <span class="fc" id="L49">          predicates.add(cb.greaterThan(root.get(&quot;startTime&quot;), OffsetDateTime.now(ZoneOffset.UTC)));</span>
 
-<span class="pc bpc" id="L51" title="2 of 4 branches missed.">          if (city != null &amp;&amp; !city.isBlank()) {</span>
+<span class="pc bpc" id="L51" title="1 of 4 branches missed.">          if (city != null &amp;&amp; !city.isBlank()) {</span>
 <span class="fc" id="L52">            predicates.add(</span>
 <span class="fc" id="L53">                cb.equal(</span>
 <span class="fc" id="L54">                    cb.lower(root.get(&quot;venue&quot;).get(&quot;city&quot;)),</span>
 <span class="fc" id="L55">                    city.trim().toLowerCase(java.util.Locale.ROOT)));</span>
           }
 
-<span class="pc bpc" id="L58" title="2 of 4 branches missed.">          if (category != null &amp;&amp; !category.isBlank()) {</span>
+<span class="pc bpc" id="L58" title="1 of 4 branches missed.">          if (category != null &amp;&amp; !category.isBlank()) {</span>
 <span class="fc" id="L59">            predicates.add(</span>
 <span class="fc" id="L60">                cb.equal(</span>
 <span class="fc" id="L61">                    cb.lower(root.get(&quot;category&quot;)),</span>
@@ -75,25 +75,25 @@ public class EventService {
 <span class="nc" id="L75">                    endDate.plusDays(1).atStartOfDay().atOffset(ZoneOffset.UTC)));</span>
           }
 
-<span class="pc bpc" id="L78" title="1 of 2 branches missed.">          if (minPrice != null) {</span>
-<span class="nc" id="L79">            predicates.add(cb.greaterThanOrEqualTo(root.get(&quot;maxPrice&quot;), minPrice));</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">          if (minPrice != null) {</span>
+<span class="fc" id="L79">            predicates.add(cb.greaterThanOrEqualTo(root.get(&quot;maxPrice&quot;), minPrice));</span>
           }
 
-<span class="pc bpc" id="L82" title="1 of 2 branches missed.">          if (maxPrice != null) {</span>
-<span class="nc" id="L83">            predicates.add(cb.lessThanOrEqualTo(root.get(&quot;minPrice&quot;), maxPrice));</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">          if (maxPrice != null) {</span>
+<span class="fc" id="L83">            predicates.add(cb.lessThanOrEqualTo(root.get(&quot;minPrice&quot;), maxPrice));</span>
           }
 
-<span class="pc bpc" id="L86" title="3 of 4 branches missed.">          if (keyword != null &amp;&amp; !keyword.isBlank()) {</span>
-<span class="nc" id="L87">            predicates.add(</span>
-<span class="nc" id="L88">                cb.like(</span>
-<span class="nc" id="L89">                    cb.lower(root.get(&quot;name&quot;)),</span>
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">          if (keyword != null &amp;&amp; !keyword.isBlank()) {</span>
+<span class="fc" id="L87">            predicates.add(</span>
+<span class="fc" id="L88">                cb.like(</span>
+<span class="fc" id="L89">                    cb.lower(root.get(&quot;name&quot;)),</span>
                     &quot;%&quot;
                         + keyword
-<span class="nc" id="L92">                            .trim()</span>
-<span class="nc" id="L93">                            .toLowerCase(java.util.Locale.ROOT)</span>
-<span class="nc" id="L94">                            .replace(&quot;\\&quot;, &quot;\\\\&quot;)</span>
-<span class="nc" id="L95">                            .replace(&quot;%&quot;, &quot;\\%&quot;)</span>
-<span class="nc" id="L96">                            .replace(&quot;_&quot;, &quot;\\_&quot;)</span>
+<span class="fc" id="L92">                            .trim()</span>
+<span class="fc" id="L93">                            .toLowerCase(java.util.Locale.ROOT)</span>
+<span class="fc" id="L94">                            .replace(&quot;\\&quot;, &quot;\\\\&quot;)</span>
+<span class="fc" id="L95">                            .replace(&quot;%&quot;, &quot;\\%&quot;)</span>
+<span class="fc" id="L96">                            .replace(&quot;_&quot;, &quot;\\_&quot;)</span>
                         + &quot;%&quot;,
                     '\\'));
           }
@@ -130,7 +130,7 @@ public class EventService {
 <span class="fc" id="L130">      throw new IllegalArgumentException(&quot;Prices cannot be negative&quot;);</span>
     }
 
-<span class="pc bpc" id="L133" title="1 of 6 branches missed.">    if (minPrice != null &amp;&amp; maxPrice != null &amp;&amp; minPrice.compareTo(maxPrice) &gt; 0) {</span>
+<span class="fc bfc" id="L133" title="All 6 branches covered.">    if (minPrice != null &amp;&amp; maxPrice != null &amp;&amp; minPrice.compareTo(maxPrice) &gt; 0) {</span>
 <span class="fc" id="L134">      throw new IllegalArgumentException(&quot;minPrice cannot exceed maxPrice&quot;);</span>
     }
 <span class="fc" id="L136">  }</span>

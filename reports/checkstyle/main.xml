@@ -6,15 +6,31 @@
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/repository/ReservationRepository.java">
 </file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/repository/GateRepository.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/repository/TicketScanRepository.java">
+</file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/repository/InventoryRepository.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/repository/package-info.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/config/HoldExpiryScheduler.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/config/ClockConfiguration.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/config/ClientIdentificationFilter.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/config/package-info.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/entity/ReservationEntity.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/entity/TicketStatus.java">
 </file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/entity/GateEntity.java">
+</file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/entity/VenueEntity.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/entity/TicketScanEntity.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/entity/EventEntity.java">
 </file>
@@ -38,7 +54,13 @@
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/ConfirmationError.java">
 </file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/ScanMode.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/AdmissionPolicy.java">
+</file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/ReservationConfirmationException.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/ValidationResult.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/CancellationError.java">
 </file>
@@ -48,13 +70,23 @@
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/ReservationService.java">
 </file>
-<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/TicketService.java">
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/HoldExpiryService.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/ScanConflictException.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/TicketValidationService.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/EventService.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/EventAlreadyStartedException.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/package-info.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/CancelReservationRequest.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/ScannerActivityResponse.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/ScanSummary.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/Venue.java">
 </file>
@@ -62,15 +94,17 @@
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/IssuedTicket.java">
 </file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/TicketValidationResponse.java">
+</file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/TicketAvailability.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/ConfirmReservationResponse.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/Event.java">
 </file>
-<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/Ticket.java">
-</file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/ReservationResponse.java">
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/TicketValidationRequest.java">
 </file>
 <file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/pojo/CancelReservationResponse.java">
 </file>

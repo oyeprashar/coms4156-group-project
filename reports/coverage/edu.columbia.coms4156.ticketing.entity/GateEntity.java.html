@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GateEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.entity</a> &gt; <span class="el_source">GateEntity.java</span></div><h1>GateEntity.java</h1><pre class="source lang-java linenums">/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed and edited by Aditya Unnikrishnan. */
+
+package edu.columbia.coms4156.ticketing.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+/**
+ * An entrance gate at a venue. Ticket validation (Operation 4) uses gates to reject a ticket that
+ * is scanned at a gate belonging to a different venue than the ticket's event.
+ */
+@Entity
+@Table(name = &quot;venue_gates&quot;)
+public class GateEntity {
+
+  @Id
+  @Column(name = &quot;gate_id&quot;)
+  private String gateId;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = &quot;venue_id&quot;, nullable = false)
+  private VenueEntity venue;
+
+  @Column(nullable = false)
+  private String name;
+
+  /** Required by JPA. */
+<span class="nc" id="L33">  protected GateEntity() {}</span>
+
+  /**
+   * Creates a gate at a venue.
+   *
+   * @param gateId unique gate identifier, as printed on the scanner's configuration
+   * @param venue venue the gate belongs to
+   * @param name human-readable gate name
+   */
+<span class="fc" id="L42">  public GateEntity(String gateId, VenueEntity venue, String name) {</span>
+<span class="fc" id="L43">    this.gateId = gateId;</span>
+<span class="fc" id="L44">    this.venue = venue;</span>
+<span class="fc" id="L45">    this.name = name;</span>
+<span class="fc" id="L46">  }</span>
+
+  public String getGateId() {
+<span class="fc" id="L49">    return gateId;</span>
+  }
+
+  public VenueEntity getVenue() {
+<span class="fc" id="L53">    return venue;</span>
+  }
+
+  public String getName() {
+<span class="fc" id="L57">    return name;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

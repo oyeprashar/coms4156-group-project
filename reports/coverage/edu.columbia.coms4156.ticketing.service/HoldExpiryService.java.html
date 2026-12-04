@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HoldExpiryService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.service</a> &gt; <span class="el_source">HoldExpiryService.java</span></div><h1>HoldExpiryService.java</h1><pre class="source lang-java linenums">/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan. */
+
+package edu.columbia.coms4156.ticketing.service;
+
+import edu.columbia.coms4156.ticketing.entity.ReservationEntity;
+import edu.columbia.coms4156.ticketing.entity.ReservationStatus;
+import edu.columbia.coms4156.ticketing.repository.InventoryRepository;
+import edu.columbia.coms4156.ticketing.repository.ReservationRepository;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Releases expired holds (proposal: &quot;a background process releases expired holds so tickets
+ * aren't stuck during high-demand sales&quot;).
+ *
+ * &lt;p&gt;A HELD reservation whose hold time has passed is marked EXPIRED and its tickets go back on
+ * sale. Each reservation row is locked while it is expired, so a confirmation or cancellation of
+ * the same reservation running at the same moment cannot also release or issue its tickets.
+ */
+@Service
+public class HoldExpiryService {
+
+  private final ReservationRepository reservationRepository;
+  private final InventoryRepository inventoryRepository;
+  private final Clock clock;
+
+  /**
+   * Creates the service.
+   *
+   * @param reservationRepository reservations
+   * @param inventoryRepository event inventory
+   * @param clock source of the current time
+   */
+  public HoldExpiryService(
+      ReservationRepository reservationRepository,
+      InventoryRepository inventoryRepository,
+<span class="fc" id="L40">      Clock clock) {</span>
+<span class="fc" id="L41">    this.reservationRepository = reservationRepository;</span>
+<span class="fc" id="L42">    this.inventoryRepository = inventoryRepository;</span>
+<span class="fc" id="L43">    this.clock = clock;</span>
+<span class="fc" id="L44">  }</span>
+
+  /**
+   * Expires every HELD reservation whose hold ended at or before now.
+   *
+   * @return the number of reservations expired
+   */
+  @Transactional
+  public int expireHolds() {
+<span class="fc" id="L53">    OffsetDateTime now = OffsetDateTime.now(clock);</span>
+<span class="fc" id="L54">    List&lt;ReservationEntity&gt; expired =</span>
+<span class="fc" id="L55">        reservationRepository.findExpiredForUpdate(ReservationStatus.HELD, now);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">    for (ReservationEntity reservation : expired) {</span>
+<span class="fc" id="L57">      reservation.setStatus(ReservationStatus.EXPIRED);</span>
+      // Save before releasing: releaseTickets clears the persistence context.
+<span class="fc" id="L59">      reservationRepository.save(reservation);</span>
+<span class="fc" id="L60">      inventoryRepository.releaseTickets(</span>
+<span class="fc" id="L61">          reservation.getEvent().getEventId(), reservation.getQuantity());</span>
+<span class="fc" id="L62">    }</span>
+<span class="fc" id="L63">    return expired.size();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

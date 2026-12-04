@@ -1,2 +1,2 @@
-/** Plain Java objects representing domain data and API request or response data. */
+/** Immutable request and response records that define the service's JSON API. */
 package edu.columbia.coms4156.ticketing.pojo;

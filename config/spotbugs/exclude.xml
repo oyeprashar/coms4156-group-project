@@ -17,9 +17,12 @@
     </Or>
   </Match>
 
-  <!-- Tests format JSON text blocks, where a literal newline is harmless. -->
+  <!--
+    Tests format JSON text blocks, where a literal newline is harmless. The pattern also
+    matches nested test classes (Outer$Inner) and shared test base classes (*TestSupport).
+  -->
   <Match>
-    <Class name="~.*Test(s)?"/>
+    <Class name="~.*(Test|Tests|TestSupport)(\$.*)?"/>
     <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
   </Match>
 </FindBugsFilter>

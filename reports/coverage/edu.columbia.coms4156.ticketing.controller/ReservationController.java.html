@@ -61,17 +61,18 @@ public class ReservationController {
   @ExceptionHandler(ReservationCancellationException.class)
   public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleCancellationError(
       ReservationCancellationException exception) {
-<span class="nc bnc" id="L64" title="All 3 branches missed.">    HttpStatus status = switch (exception.getError()) {</span>
-<span class="nc" id="L65">      case RESERVATION_NOT_FOUND -&gt; HttpStatus.NOT_FOUND;</span>
-<span class="nc" id="L66">      case RESERVATION_NOT_OWNED -&gt; HttpStatus.FORBIDDEN;</span>
-<span class="nc" id="L67">      case RESERVATION_ALREADY_CONFIRMED -&gt; HttpStatus.CONFLICT;</span>
+<span class="fc bfc" id="L64" title="All 3 branches covered.">    HttpStatus status = switch (exception.getError()) {</span>
+<span class="fc" id="L65">      case RESERVATION_NOT_FOUND -&gt; HttpStatus.NOT_FOUND;</span>
+<span class="fc" id="L66">      case RESERVATION_NOT_OWNED -&gt; HttpStatus.FORBIDDEN;</span>
+      case RESERVATION_ALREADY_CONFIRMED, RESERVATION_EXPIRED, RESERVATION_ALREADY_CANCELLED -&gt;
+<span class="fc" id="L68">          HttpStatus.CONFLICT;</span>
     };
 
-<span class="nc" id="L70">    return ResponseEntity.status(status)</span>
-<span class="nc" id="L71">        .body(</span>
-<span class="nc" id="L72">            Map.of(</span>
-<span class="nc" id="L73">                &quot;error&quot;, exception.getError().name(),</span>
-<span class="nc" id="L74">                &quot;reservationId&quot;, exception.getReservationId()));</span>
+<span class="fc" id="L71">    return ResponseEntity.status(status)</span>
+<span class="fc" id="L72">        .body(</span>
+<span class="fc" id="L73">            Map.of(</span>
+<span class="fc" id="L74">                &quot;error&quot;, exception.getError().name(),</span>
+<span class="fc" id="L75">                &quot;reservationId&quot;, exception.getReservationId()));</span>
   }
 
   /** Maps rejected confirmations to an HTTP status and error code. */
@@ -79,17 +80,17 @@ public class ReservationController {
   public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleConfirmationError(
       ReservationConfirmationException exception) {
 
-<span class="fc bfc" id="L82" title="All 3 branches covered.">    HttpStatus status = switch (exception.getError()) {</span>
-<span class="fc" id="L83">      case RESERVATION_NOT_FOUND -&gt; HttpStatus.NOT_FOUND;</span>
-<span class="fc" id="L84">      case RESERVATION_NOT_OWNED -&gt; HttpStatus.FORBIDDEN;</span>
-<span class="fc" id="L85">      case RESERVATION_EXPIRED, RESERVATION_CANCELLED, ALREADY_CONFIRMED -&gt; HttpStatus.CONFLICT;</span>
+<span class="fc bfc" id="L83" title="All 3 branches covered.">    HttpStatus status = switch (exception.getError()) {</span>
+<span class="fc" id="L84">      case RESERVATION_NOT_FOUND -&gt; HttpStatus.NOT_FOUND;</span>
+<span class="fc" id="L85">      case RESERVATION_NOT_OWNED -&gt; HttpStatus.FORBIDDEN;</span>
+<span class="fc" id="L86">      case RESERVATION_EXPIRED, RESERVATION_CANCELLED, ALREADY_CONFIRMED -&gt; HttpStatus.CONFLICT;</span>
     };
 
-<span class="fc" id="L88">    return ResponseEntity.status(status)</span>
-<span class="fc" id="L89">        .body(</span>
-<span class="fc" id="L90">            Map.of(</span>
-<span class="fc" id="L91">                &quot;error&quot;, exception.getError().name(),</span>
-<span class="fc" id="L92">                &quot;reservationId&quot;, exception.getReservationId()));</span>
+<span class="fc" id="L89">    return ResponseEntity.status(status)</span>
+<span class="fc" id="L90">        .body(</span>
+<span class="fc" id="L91">            Map.of(</span>
+<span class="fc" id="L92">                &quot;error&quot;, exception.getError().name(),</span>
+<span class="fc" id="L93">                &quot;reservationId&quot;, exception.getReservationId()));</span>
   }
 
   /** Returns HTTP 400 for missing request fields. */
@@ -97,8 +98,8 @@ public class ReservationController {
   public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleInvalidRequest(
       IllegalArgumentException exception) {
 
-<span class="fc" id="L100">    return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
-<span class="fc" id="L101">        .body(Map.of(&quot;error&quot;, exception.getMessage()));</span>
+<span class="fc" id="L101">    return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L102">        .body(Map.of(&quot;error&quot;, exception.getMessage()));</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

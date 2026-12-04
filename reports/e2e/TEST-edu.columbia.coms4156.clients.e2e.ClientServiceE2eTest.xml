@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-01T20:08:09.460Z" hostname="Adiunnis-Macbook-Pro" time="0.622">
+  <properties/>
+  <testcase name="storefrontSearchListsSeededEvents()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.182"/>
+  <testcase name="storefrontBuyIssuesTicketsAndReducesAvailability()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.079"/>
+  <testcase name="declinedPaymentReleasesHold()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.041"/>
+  <testcase name="holdAndCancelWithOwnershipAcrossInstances()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.037"/>
+  <testcase name="bestPricePurchaseChoosesCheapestEvent()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.027"/>
+  <testcase name="scannerAdmitsThenRejectsReuse()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.05"/>
+  <testcase name="twoScannerInstancesRace()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.032"/>
+  <testcase name="scannerRejectsInvalidTickets()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.05"/>
+  <testcase name="verifyModeDoesNotUseTicket()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.035"/>
+  <testcase name="scannerReportReconcilesWithService()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.046"/>
+  <testcase name="exportedTicketFileIsScanned()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.034"/>
+  <testcase name="unreachableServiceFailsClosed()" classname="edu.columbia.coms4156.clients.e2e.ClientServiceE2eTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

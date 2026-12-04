@@ -149,6 +149,35 @@ class ReservationCancelServiceTest {
     verify(reservationRepository, never()).save(any());
   }
 
+  // Regression tests for a bug found by AI static analysis: these states returned HTTP 500.
+  // AI Generated (Claude Code, Claude Opus 5.5).
+  @Test
+  void cancelExpiredReservationIsRejected() {
+    reservation(ReservationStatus.EXPIRED, OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(1));
+
+    ReservationCancellationException exception = assertThrows(
+        ReservationCancellationException.class,
+        () -> reservationService.cancelReservation(
+            RESERVATION_ID, new CancelReservationRequest(CUSTOMER_ID)));
+
+    assertEquals(CancellationError.RESERVATION_EXPIRED, exception.getError());
+    verify(inventoryRepository, never()).releaseTickets(anyString(), anyInt());
+    verify(reservationRepository, never()).save(any());
+  }
+
+  @Test
+  void cancelAlreadyCancelledReservationIsRejected() {
+    reservation(ReservationStatus.CANCELLED, OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(5));
+
+    ReservationCancellationException exception = assertThrows(
+        ReservationCancellationException.class,
+        () -> reservationService.cancelReservation(
+            RESERVATION_ID, new CancelReservationRequest(CUSTOMER_ID)));
+
+    assertEquals(CancellationError.RESERVATION_ALREADY_CANCELLED, exception.getError());
+    verify(inventoryRepository, never()).releaseTickets(anyString(), anyInt());
+  }
+
   @Test
   void cancelWithMissingCustomerIdIsRejected() {
     assertThrows(

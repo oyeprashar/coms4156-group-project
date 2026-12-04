@@ -1,0 +1,9 @@
+// Client 1: storefront. Run with: ./gradlew -p clients :storefront:run --args="search"
+application {
+    mainClass = 'edu.columbia.coms4156.clients.storefront.StorefrontApp'
+    applicationName = 'storefront'
+}
+
+tasks.named('run') {
+    standardInput = System.in
+}

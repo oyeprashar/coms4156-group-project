@@ -1,5 +1,14 @@
 name: Tests, coverage, and static analysis
 
+# Jobs:
+#   checks   - service: unit, class, integration (H2 + PostgreSQL via Testcontainers) and
+#              REST Assured API tests, JaCoCo line/branch minimums, Checkstyle, SpotBugs, PMD.
+#   clients  - builds both client programs and runs their unit tests.
+#   e2e      - starts PostgreSQL and the service, then runs the Postman collection (Newman) and
+#              the client end-to-end tests against it.
+# The e2e and clients jobs were added in the second iteration: AI Generated (Claude Code,
+# Claude Opus 5.5), reviewed by Aditya Unnikrishnan.
+
 on:
   push:
   pull_request:
@@ -10,9 +19,9 @@ permissions:
 
 jobs:
   checks:
-    name: Checks on Java ${{ matrix.java }}
+    name: Service checks on Java ${{ matrix.java }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -28,13 +37,101 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: gradle
 
-      - name: Run tests, coverage check, Checkstyle, and SpotBugs
+      - name: Run tests, coverage minimums, Checkstyle, SpotBugs, and PMD
         run: ./gradlew --no-daemon --console=plain --continue check
 
-      - name: Upload test, coverage, Checkstyle, and SpotBugs reports
+      - name: Upload test, coverage, Checkstyle, SpotBugs, and PMD reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: reports-java-${{ matrix.java }}
           path: build/reports/
+          if-no-files-found: ignore
+
+  clients:
+    name: Client programs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Build clients and run their unit tests
+        run: ./gradlew --no-daemon --console=plain -p clients build
+      - name: Upload client test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-reports
+          path: clients/*/build/reports/
+          if-no-files-found: ignore
+
+  e2e:
+    name: End-to-end (service + PostgreSQL + clients)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ticketing
+          POSTGRES_USER: ticketing
+          POSTGRES_PASSWORD: ticketing
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U ticketing -d ticketing"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Build the service
+        run: ./gradlew --no-daemon --console=plain bootJar
+
+      - name: Start the service with seed data
+        run: |
+          jar="$(find build/libs -name '*.jar' ! -name '*-plain.jar' | head -n 1)"
+          SEED_DATABASE=always nohup java -jar "$jar" > service.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -s -o /dev/null http://localhost:8080/v1/events && exit 0
+            sleep 1
+          done
+          cat service.log
+          exit 1
+
+      - name: Postman collection (Newman)
+        run: >-
+          npx --yes newman@6 run postman/ticketing.postman_collection.json
+          --env-var baseUrl=http://localhost:8080
+          --reporters cli,junit --reporter-junit-export e2e-reports/newman-results.xml
+
+      - name: Client end-to-end tests
+        run: >-
+          ./gradlew --no-daemon --console=plain -p clients :e2e:test
+          -Pe2e.baseUrl=http://localhost:8080
+
+      - name: Upload E2E reports and service log
+        if: always()
+        run: |
+          mkdir -p e2e-reports
+          cp -R clients/e2e/build/reports/tests/test e2e-reports/html 2>/dev/null || true
+          cp service.log e2e-reports/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: e2e-reports
+          path: e2e-reports/
           if-no-files-found: ignore

@@ -1,0 +1,9 @@
+// Client 2: gate scanner. Run with: ./gradlew -p clients :gate-scanner:run --args="--event ..."
+application {
+    mainClass = 'edu.columbia.coms4156.clients.gatescanner.GateScannerApp'
+    applicationName = 'gate-scanner'
+}
+
+tasks.named('run') {
+    standardInput = System.in
+}
