@@ -1,6 +1,7 @@
 package edu.columbia.coms4156.ticketing.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -176,6 +177,41 @@ class ReservationCancelServiceTest {
 
     assertEquals(CancellationError.RESERVATION_ALREADY_CANCELLED, exception.getError());
     verify(inventoryRepository, never()).releaseTickets(anyString(), anyInt());
+  }
+
+  // Stale hold the background sweep has not reached yet. AI Generated (Claude Sonnet 5.5).
+  @Test
+  void cancelHeldReservationPastExpiryMarksExpiredAndReleasesOnce() {
+    final ReservationEntity reservation = reservation(
+        ReservationStatus.HELD, OffsetDateTime.now(ZoneOffset.UTC).minusSeconds(1));
+
+    ReservationCancellationException exception = assertThrows(
+        ReservationCancellationException.class,
+        () -> reservationService.cancelReservation(
+            RESERVATION_ID, new CancelReservationRequest(CUSTOMER_ID)));
+
+    assertEquals(CancellationError.RESERVATION_EXPIRED, exception.getError());
+    assertEquals(ReservationStatus.EXPIRED, reservation.getStatus());
+    verify(inventoryRepository).releaseTickets("evt_001", 2);
+    verify(reservationRepository).save(reservation);
+  }
+
+  @Test
+  void cancelFailsClearlyWhenInventoryRowIsMissing() {
+    heldReservation();
+    when(inventoryRepository.findById("evt_001")).thenReturn(Optional.empty());
+
+    assertThrows(
+        IllegalStateException.class,
+        () -> reservationService.cancelReservation(
+            RESERVATION_ID, new CancelReservationRequest(CUSTOMER_ID)));
+  }
+
+  @Test
+  void everyCancellationErrorHasNonBlankMessage() {
+    for (CancellationError error : CancellationError.values()) {
+      assertFalse(error.getMessage().isBlank());
+    }
   }
 
   @Test

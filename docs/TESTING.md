@@ -171,7 +171,7 @@ The seed is PostgreSQL SQL, so this is tested against PostgreSQL rather than wit
 | `EventService.searchEvents` | page −1 (invalid) / 0 (valid); pageSize 0, 101 (invalid) / 100 (valid); start after end (invalid) / equal (valid); negative prices (invalid) / 0 (valid); min > max (invalid) / min = max (valid) | `EventServiceTest` (10 tests) |
 | `ReservationService.reserveTickets` | null request; null/blank eventId and customerId; quantity −2, 0 (invalid), exact availability (valid), availability+1 (409); unknown event (404); missing inventory; **event already started (409, new)**; event starting in 1 minute (valid) | `ReservationServiceTest` |
 | `ReservationService.confirmReservation` | missing fields; unknown; other customer; HELD before/after expiry; EXPIRED; CANCELLED; CONFIRMED same key / different key | `ReservationServiceTest`, `ReservationControllerIntegrationTest` |
-| `ReservationService.cancelReservation` | missing/blank customer; unknown; other customer; CONFIRMED; **EXPIRED and CANCELLED (409, fixed bug)**; HELD | `ReservationCancelServiceTest` |
+| `ReservationService.cancelReservation` | missing/blank customer; unknown; other customer; CONFIRMED; **EXPIRED and CANCELLED (409, fixed bug)**; HELD within window (valid); **HELD past `expiresAt` before the sweep runs (marked EXPIRED, tickets released once, 409 `RESERVATION_EXPIRED`)**; **missing inventory row (`IllegalStateException`)**; every `CancellationError` has a non-blank client message | `ReservationCancelServiceTest` (`cancelHeldReservationPastExpiryMarksExpiredAndReleasesOnce`, `cancelFailsClearlyWhenInventoryRowIsMissing`, `everyCancellationErrorHasNonBlankMessage`) |
 
 ## 3. API (endpoint) equivalence partitions
 
@@ -221,6 +221,7 @@ All API tests send real HTTP requests to the service on a random port.
 | A5-1 | `customerId` missing or blank → 400 | `missingCustomerIsRejected` |
 | A5-2 | HELD → 200 and inventory restored; cancelling again → 409 `RESERVATION_ALREADY_CANCELLED` (was HTTP 500) | `cancelOnceThenRejectRepeat`, `reserveThenCancelReleasesTickets` |
 | A5-3 | unknown → 404; other customer → 403; confirmed → 409 | `stateAndOwnershipErrors` |
+| A5-4 | Error bodies contain `error`, a readable `message`, and `reservationId`; missing body → 400 `customerId is required` ; malformed JSON → 400; none of these change the reservation (stale-hold partition is covered by the unit tests above) | `errorBodiesIncludeReadableMessage`, `missingOrMalformedBodyIsRejectedWithoutSideEffects`, `ReservationCancelServiceTest` |
 
 ### A6: `GET /v1/scanners/{scannerId}/scans`: `api/TicketValidationApiTest`
 

@@ -10,7 +10,7 @@ public class ReservationCancellationException extends RuntimeException {
 
   /** Creates an exception for a rejected cancellation of the reservation. */
   public ReservationCancellationException(CancellationError error, String reservationId) {
-    super(error.name());
+    super(error.name() + ": " + error.getMessage());
     this.error = error;
     this.reservationId = reservationId;
   }

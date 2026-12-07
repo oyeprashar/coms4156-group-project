@@ -53,7 +53,8 @@ public class ReservationController {
   /** Cancels a held reservation and releases its tickets back into inventory. */
   @PostMapping("/{reservationId}/cancel")
   public CancelReservationResponse cancelReservation(
-      @PathVariable String reservationId, @RequestBody CancelReservationRequest request) {
+      @PathVariable String reservationId,
+      @RequestBody(required = false) CancelReservationRequest request) {
     return reservationService.cancelReservation(reservationId, request);
   }
 
@@ -72,6 +73,7 @@ public class ReservationController {
         .body(
             Map.of(
                 "error", exception.getError().name(),
+                "message", exception.getError().getMessage(),
                 "reservationId", exception.getReservationId()));
   }
 
