@@ -816,7 +816,7 @@ were written by team members, possibly with AI help as described below.
 
   Access: ChatGPT subscription.
 
-  Total tokens: `TODO(Amelie): fill in`.
+  Total tokens: ~350k
 
 - **Tyra Minnal Vinay:** Claude for implementation outline planning, debugging, unit testing, and documentation assistance.
 
