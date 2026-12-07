@@ -2,8 +2,10 @@
 
 package edu.columbia.coms4156.ticketing.api;
 
+import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 
 import edu.columbia.coms4156.ticketing.support.ValidationWorld;
 import io.restassured.response.ValidatableResponse;
@@ -261,6 +263,48 @@ class ApiPartitionsTest extends ApiTestSupport {
       cancel(reservationId, "owner")
           .statusCode(409)
           .body("error", equalTo("RESERVATION_ALREADY_CONFIRMED"));
+    }
+
+    // A5-4: every error body has error, a readable message, and the reservation ID.
+    // AI Generated (Claude Sonnet 5.5).
+    @Test
+    void errorBodiesIncludeReadableMessage() {
+      cancel("res_missing", "c")
+          .statusCode(404)
+          .body("error", equalTo("RESERVATION_NOT_FOUND"))
+          .body("message", not(emptyOrNullString()))
+          .body("reservationId", equalTo("res_missing"));
+
+      String reservationId = reserve(STOREFRONT, ValidationWorld.OPEN_EVENT, 1, "owner");
+      cancel(reservationId, "intruder")
+          .statusCode(403)
+          .body("message", not(emptyOrNullString()));
+      cancel(reservationId, "owner").statusCode(200);
+      cancel(reservationId, "owner")
+          .statusCode(409)
+          .body("error", equalTo("RESERVATION_ALREADY_CANCELLED"))
+          .body("message", not(emptyOrNullString()))
+          .body("reservationId", equalTo(reservationId));
+    }
+
+    // A5-4: a request with no body at all is a 400 with the specific message, and it does not
+    // change the reservation; malformed JSON is also a 400.
+    @Test
+    void missingOrMalformedBodyIsRejectedWithoutSideEffects() {
+      String reservationId = reserve(STOREFRONT, ValidationWorld.OPEN_EVENT, 1, "c");
+
+      client(STOREFRONT)
+          .post("/v1/reservations/{id}/cancel", reservationId)
+          .then()
+          .statusCode(400)
+          .body("error", equalTo("customerId is required"));
+      client(STOREFRONT)
+          .body("{not json")
+          .post("/v1/reservations/{id}/cancel", reservationId)
+          .then()
+          .statusCode(400);
+
+      cancel(reservationId, "c").statusCode(200).body("releasedTickets", equalTo(1));
     }
   }
 }
