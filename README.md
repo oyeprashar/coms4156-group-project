@@ -734,7 +734,7 @@ Tasks are tracked on our GitHub Projects board, with an issue or task per piece 
 assigned to the team member doing it, and linked pull requests that another member reviews
 before merging to `main` (protected branch):
 
-**Task board:** `TODO: paste the GitHub Projects URL here` (accessible to our mentor).
+**Task board:** [Project Milestones](https://github.com/oyeprashar/coms4156-group-project/milestones) (accessible to our mentor).
 
 ## AI usage
 
@@ -793,6 +793,8 @@ were written by team members, possibly with AI help as described below.
      `SeedDataRefresher` (with its PostgreSQL test), which fixes demo data going stale on a
      long-running cloud instance.
 
+  Claude code acquired through Aditya's personal Anthropic account. The team reviewed and validated all AI-generated content for accuracy, security, and compliance with the project requirements.
+
 - **Jun Hong:** Claude Sonnet 5.5 for code generation and documentation assistance.
 
   Cumulative Tokens: ~700k (every back and forth, resending context)
@@ -844,7 +846,7 @@ were written by team members, possibly with AI help as described below.
 
   Access: ChatGPT subscription.
 
-  Total tokens: `TODO(Amelie): fill in`.
+  Total tokens: ~350k
 
 - **Tyra Minnal Vinay:** Claude for implementation outline planning, debugging, unit testing, and documentation assistance.
 
