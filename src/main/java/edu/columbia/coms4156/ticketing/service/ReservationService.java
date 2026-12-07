@@ -191,8 +191,12 @@ public class ReservationService {
    *
    * <p>Only HELD reservations can be cancelled. The reservation row is locked for the whole
    * transaction so concurrent cancellations cannot release tickets more than once.
+   *
+   * <p>A HELD reservation whose hold window has passed (the background sweep has not reached it
+   * yet) is marked EXPIRED and its tickets are released once, then the request is rejected with
+   * RESERVATION_EXPIRED; that change is committed even though the request fails.
    */
-  @Transactional
+  @Transactional(noRollbackFor = ReservationCancellationException.class)
   public CancelReservationResponse cancelReservation(
       String reservationId, CancelReservationRequest request) {
 
@@ -232,6 +236,16 @@ public class ReservationService {
       default -> throw new IllegalStateException("Unknown status " + reservation.getStatus());
     }
 
+    // Expired hold the sweep has not processed yet: behave like confirm (AI Generated).
+    if (!OffsetDateTime.now(ZoneOffset.UTC).isBefore(reservation.getExpiresAt())) {
+      reservation.setStatus(ReservationStatus.EXPIRED);
+      reservationRepository.save(reservation);
+      inventoryRepository.releaseTickets(
+          reservation.getEvent().getEventId(), reservation.getQuantity());
+      throw new ReservationCancellationException(
+          CancellationError.RESERVATION_EXPIRED, reservationId);
+    }
+
     reservation.setStatus(ReservationStatus.CANCELLED);
     reservationRepository.save(reservation);
 
@@ -242,7 +256,7 @@ public class ReservationService {
     int available = inventoryRepository
         .findById(reservation.getEvent().getEventId())
         .map(InventoryEntity::getAvailableTickets)
-        .orElse(-1);
+        .orElseThrow(() -> new IllegalStateException("Inventory not found for event"));
 
     return new CancelReservationResponse(
         reservation.getReservationId(),

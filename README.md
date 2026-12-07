@@ -496,14 +496,34 @@ curl -X POST http://localhost:8080/v1/reservations/res_demo_001/cancel \
 
 | Status | `error` | When |
 | --- | --- | --- |
-| 400 | `customerId is required` | `customerId` missing or blank |
+| 400 | `customerId is required` | Body missing, or `customerId` missing or blank (malformed JSON gets Spring's standard 400) |
 | 403 | `RESERVATION_NOT_OWNED` | `customerId` does not match |
 | 404 | `RESERVATION_NOT_FOUND` | Unknown reservation |
-| 409 | `RESERVATION_ALREADY_CONFIRMED` | Already confirmed |
-| 409 | `RESERVATION_EXPIRED` | Hold expired (tickets were already released) |
-| 409 | `RESERVATION_ALREADY_CANCELLED` | Already cancelled |
+| 409 | `RESERVATION_ALREADY_CONFIRMED` | Already confirmed; tickets were issued, so inventory is unchanged |
+| 409 | `RESERVATION_EXPIRED` | Hold window passed, whether or not the background sweep has run yet; tickets are released exactly once |
+| 409 | `RESERVATION_ALREADY_CANCELLED` | Already cancelled; inventory is not released a second time |
 
-Error bodies include `reservationId`. Tables: `reservations` (update), `inventory` (increment).
+Example error (409):
+
+```json
+{
+  "error": "RESERVATION_ALREADY_CANCELLED",
+  "message": "The reservation was already cancelled.",
+  "reservationId": "res_demo_001"
+}
+```
+
+Side effects: only a successful cancel (200) changes inventory (+ the reservation's quantity).
+Every rejection leaves inventory unchanged, except the stale-hold case, which marks the
+reservation `EXPIRED` and releases its tickets once. A `cancel` is only meaningful after `POST
+/v1/reservations`, and must not be sent after `confirm`.
+
+Error bodies have the form `{"error": "<CODE>", "message": "<explanation>", "reservationId": "..."}`.
+A missing body behaves like a missing `customerId` (400); malformed JSON gets Spring's standard 400.
+A `HELD` reservation whose 10-minute window has passed but which the sweep has not yet processed
+is marked `EXPIRED`, its tickets are released once, and the request returns 409
+`RESERVATION_EXPIRED` (same as confirm). Tables: `reservations` (update), `inventory`
+(increment).
 
 ### Background job: hold expiry
 
@@ -638,6 +658,7 @@ To build and test exactly as CI does: `./gradlew --no-daemon --continue check` a
 | Client 3 (optional payment service) | Payment orchestration is part of the storefront client | It needs exactly the same endpoints; payment stays out of the service's scope. |
 | Op 2 | Rejects events that have already started (409) | Found by static analysis; selling tickets for past events was a bug. |
 | Op 5 error codes | Added `RESERVATION_ALREADY_CANCELLED`; `RESERVATION_EXPIRED` now returned (was HTTP 500) | Found by static analysis. |
+| Op 5 error bodies and stale holds | Cancel errors include a readable `message`; a missing body gives `customerId is required`; a hold past its expiry is expired and released instead of cancelled | Completes the proposal's "expired reservations are rejected" rule even before the background sweep runs. |
 | Service-owned logic "background process releases expired holds" | Implemented as `HoldExpiryService`/`HoldExpiryScheduler` in iteration 2 | It was missing after iteration 1. |
 | Unit testing: JUnit 6 | JUnit 6.0.3 (with Mockito, REST Assured, Testcontainers) | As proposed. |
 
@@ -782,6 +803,15 @@ were written by team members, possibly with AI help as described below.
   After I started coding following the outline, I asked Claude for assistance if I was stuck
   and also to double check my work. Claude generated the unit tests after I reviewed their plan.
   Lastly, Claude also generated my part of the README after I input all the necessary information.
+
+  **Second iteration (Claude Sonnet 5.5 in Antigravity):** Claude finished Operation 5, which I 
+  reviewed and ran (`./gradlew check`): a client-readable `message` for every cancel error 
+  (`CancellationError`, controller handler); a missing request body now returns the `customerId is 
+  required` 400; cancelling a hold past its expiry now marks it `EXPIRED` and returns 409 instead of 
+  cancelling; a missing inventory row is an explicit error rather than `-1`; three new unit tests in
+  `ReservationCancelServiceTest`; two new API tests in `ApiPartitionsTest`; and `docs/TESTING.md` updates. 
+
+  Second-iteration tokens (approximate): ~200k cumulative, ~45k unique content.
 
 - **Madhav Rajkondawar:** Claude Code for testing/tooling, setup, and the master test script.
    Model used: Claude Opus 5.5 \
