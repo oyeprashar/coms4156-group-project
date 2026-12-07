@@ -1,0 +1,41 @@
+// AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan.
+
+subprojects {
+    apply plugin: 'java'
+
+    group = 'edu.columbia.coms4156.clients'
+    version = '1.0.0'
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
+        testImplementation platform('org.junit:junit-bom:6.0.3')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 17
+        options.encoding = 'UTF-8'
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        testLogging {
+            events 'failed'
+            exceptionFormat 'full'
+        }
+    }
+}
+
+configure([project(':storefront'), project(':gate-scanner')]) {
+    apply plugin: 'application'
+}

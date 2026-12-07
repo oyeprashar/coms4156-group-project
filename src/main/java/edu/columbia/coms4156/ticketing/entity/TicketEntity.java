@@ -35,6 +35,17 @@ public class TicketEntity {
   @Column(name = "issued_at", nullable = false)
   private OffsetDateTime issuedAt;
 
+  // Redemption fields were added for ticket validation (Operation 4).
+  // AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan.
+  @Column(name = "redeemed_at")
+  private OffsetDateTime redeemedAt;
+
+  @Column(name = "redeemed_gate_id")
+  private String redeemedGateId;
+
+  @Column(name = "redeemed_scanner_id")
+  private String redeemedScannerId;
+
   /** Required by JPA. */
   protected TicketEntity() {}
 
@@ -75,5 +86,31 @@ public class TicketEntity {
 
   public OffsetDateTime getIssuedAt() {
     return issuedAt;
+  }
+
+  /**
+   * Marks the ticket as used for entry. AI Generated (Claude Code, Claude Opus 5.5).
+   *
+   * @param redeemedAt server time of the redemption
+   * @param gateId gate the ticket was redeemed at, or {@code null} if the scanner sent none
+   * @param scannerId scanner instance that redeemed the ticket
+   */
+  public void redeem(OffsetDateTime redeemedAt, String gateId, String scannerId) {
+    this.status = TicketStatus.REDEEMED;
+    this.redeemedAt = redeemedAt;
+    this.redeemedGateId = gateId;
+    this.redeemedScannerId = scannerId;
+  }
+
+  public OffsetDateTime getRedeemedAt() {
+    return redeemedAt;
+  }
+
+  public String getRedeemedGateId() {
+    return redeemedGateId;
+  }
+
+  public String getRedeemedScannerId() {
+    return redeemedScannerId;
   }
 }

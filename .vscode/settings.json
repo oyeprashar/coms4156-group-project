@@ -19,5 +19,6 @@
     "files.autoSave": "onFocusChange",
     "files.insertFinalNewline": true,
     "files.trimTrailingWhitespace": true
-  }
+  },
+  "java.compile.nullAnalysis.mode": "automatic"
 }

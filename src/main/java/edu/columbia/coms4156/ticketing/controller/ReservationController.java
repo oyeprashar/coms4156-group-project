@@ -64,7 +64,8 @@ public class ReservationController {
     HttpStatus status = switch (exception.getError()) {
       case RESERVATION_NOT_FOUND -> HttpStatus.NOT_FOUND;
       case RESERVATION_NOT_OWNED -> HttpStatus.FORBIDDEN;
-      case RESERVATION_ALREADY_CONFIRMED -> HttpStatus.CONFLICT;
+      case RESERVATION_ALREADY_CONFIRMED, RESERVATION_EXPIRED, RESERVATION_ALREADY_CANCELLED ->
+          HttpStatus.CONFLICT;
     };
 
     return ResponseEntity.status(status)

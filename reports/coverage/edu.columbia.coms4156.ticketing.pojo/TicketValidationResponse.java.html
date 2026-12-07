@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicketValidationResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.pojo</a> &gt; <span class="el_source">TicketValidationResponse.java</span></div><h1>TicketValidationResponse.java</h1><pre class="source lang-java linenums">/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan. */
+
+package edu.columbia.coms4156.ticketing.pojo;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.time.OffsetDateTime;
+
+/**
+ * Response body for {@code POST /v1/validate-ticket}. Fields that do not apply to a result are
+ * left out of the JSON.
+ *
+ * @param result validation result code, such as ADMIT or ALREADY_USED
+ * @param ticketId scanned ticket ID
+ * @param eventId event ID sent by the scanner
+ * @param mode VERIFY or REDEEM
+ * @param scanId scan ID sent by the scanner
+ * @param scannerId scanner instance that sent the scan
+ * @param gate gate of the redemption, for ADMIT and ALREADY_USED when known
+ * @param serverRedemptionTime server time the ticket was redeemed, for ADMIT
+ * @param firstRedemptionTime time of the earlier redemption, for ALREADY_USED
+ * @param serverTime server time the scan was first processed
+ * @param replayed {@code true} if this is a stored result returned for a retried scan ID
+ */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+<span class="fc" id="L25">public record TicketValidationResponse(</span>
+    String result,
+    String ticketId,
+    String eventId,
+    String mode,
+    String scanId,
+    String scannerId,
+    String gate,
+    OffsetDateTime serverRedemptionTime,
+    OffsetDateTime firstRedemptionTime,
+    OffsetDateTime serverTime,
+    boolean replayed) {}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

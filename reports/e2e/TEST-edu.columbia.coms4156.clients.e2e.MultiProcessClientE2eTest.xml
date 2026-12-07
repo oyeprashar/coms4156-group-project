@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="edu.columbia.coms4156.clients.e2e.MultiProcessClientE2eTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T16:32:02.774Z" hostname="Adiunnis-Macbook-Pro" time="3.497">
+  <properties/>
+  <testcase name="serviceEchoesEachClientInstanceId()" classname="edu.columbia.coms4156.clients.e2e.MultiProcessClientE2eTest" time="0.016"/>
+  <testcase name="demoEventIsOnSaleAndInsideEntryWindow()" classname="edu.columbia.coms4156.clients.e2e.MultiProcessClientE2eTest" time="0.545"/>
+  <testcase name="separateClientProcessesShareOneService()" classname="edu.columbia.coms4156.clients.e2e.MultiProcessClientE2eTest" time="2.935"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

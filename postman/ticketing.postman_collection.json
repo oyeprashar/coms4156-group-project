@@ -1,14 +1,38 @@
 {
   "info": {
     "name": "Ticketing Service",
-    "description": "Manual tests for the ticketing service. Start PostgreSQL, load seed.sql, and run ./gradlew bootRun first. Run the requests in order: Reserve saves the reservation ID that Confirm and Cancel use.",
+    "description": "Manual tests for the ticketing service. Start PostgreSQL, load seed.sql, and run ./gradlew bootRun first. Run the requests in order: Reserve saves the reservation ID that Confirm and Cancel use. Ticket validation requests (added for Operation 4; AI Generated with Claude Code, Claude Opus 5.5) use evt_gate_demo, which seed.sql schedules two hours after seeding so its tickets are inside the entry window.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "eventId", "value": "evt_001" },
-    { "key": "customerId", "value": "cust_postman" },
-    { "key": "reservationId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "eventId",
+      "value": "evt_gate_demo"
+    },
+    {
+      "key": "customerId",
+      "value": "cust_postman"
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "ticketId",
+      "value": ""
+    },
+    {
+      "key": "scannerId",
+      "value": "scanner-postman"
+    },
+    {
+      "key": "gateId",
+      "value": "gate-msg-north"
+    }
   ],
   "item": [
     {
@@ -42,15 +66,38 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/v1/events?city=New York&category=concert&minPrice=50&maxPrice=250&page=0&pageSize=5",
-              "host": ["{{baseUrl}}"],
-              "path": ["v1", "events"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "events"
+              ],
               "query": [
-                { "key": "city", "value": "New York" },
-                { "key": "category", "value": "concert" },
-                { "key": "minPrice", "value": "50" },
-                { "key": "maxPrice", "value": "250" },
-                { "key": "page", "value": "0" },
-                { "key": "pageSize", "value": "5" }
+                {
+                  "key": "city",
+                  "value": "New York"
+                },
+                {
+                  "key": "category",
+                  "value": "concert"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "50"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "250"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
               ]
             }
           },
@@ -58,7 +105,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));"
+                ]
               }
             }
           ]
@@ -69,11 +118,22 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/v1/events?minPrice=300&maxPrice=100",
-              "host": ["{{baseUrl}}"],
-              "path": ["v1", "events"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "events"
+              ],
               "query": [
-                { "key": "minPrice", "value": "300" },
-                { "key": "maxPrice", "value": "100" }
+                {
+                  "key": "minPrice",
+                  "value": "300"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "100"
+                }
               ]
             }
           },
@@ -81,7 +141,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test('returns 400', () => pm.response.to.have.status(400));"]
+                "exec": [
+                  "pm.test('returns 400', () => pm.response.to.have.status(400));"
+                ]
               }
             }
           ]
@@ -95,7 +157,12 @@
           "name": "Reserve tickets",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/v1/reservations",
             "body": {
               "mode": "raw",
@@ -120,7 +187,12 @@
           "name": "Confirm reservation",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/v1/reservations/{{reservationId}}/confirm",
             "body": {
               "mode": "raw",
@@ -137,7 +209,8 @@
                   "  const body = pm.response.json();",
                   "  pm.expect(body.status).to.eql('CONFIRMED');",
                   "  pm.expect(body.tickets).to.have.lengthOf(2);",
-                  "});"
+                  "});",
+                  "pm.collectionVariables.set('ticketId', pm.response.json().tickets[0].ticketId);"
                 ]
               }
             }
@@ -147,7 +220,12 @@
           "name": "Retry confirm with same key returns same tickets",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/v1/reservations/{{reservationId}}/confirm",
             "body": {
               "mode": "raw",
@@ -158,16 +236,273 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ticket validation",
+      "item": [
+        {
+          "name": "Verify ticket (VALID, not used)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{scannerId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/validate-ticket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"scannerId\": \"{{scannerId}}\",\n  \"scanId\": \"{{reservationId}}-verify\",\n  \"mode\": \"VERIFY\",\n  \"clientTimestamp\": \"2026-10-04T19:44:20.887Z\",\n  \"gateId\": \"{{gateId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns VALID', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().result).to.eql('VALID');",
+                  "});"
+                ]
               }
             }
           ]
         },
         {
+          "name": "Redeem ticket (ADMIT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{scannerId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/validate-ticket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"scannerId\": \"{{scannerId}}\",\n  \"scanId\": \"{{reservationId}}-redeem\",\n  \"mode\": \"REDEEM\",\n  \"clientTimestamp\": \"2026-10-04T19:44:20.887Z\",\n  \"gateId\": \"{{gateId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns ADMIT with redemption time', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.result).to.eql('ADMIT');",
+                  "  pm.expect(body.serverRedemptionTime).to.be.a('string');",
+                  "  pm.expect(pm.response.headers.get('X-Client-Id')).to.eql('postman-' + pm.collectionVariables.get('scannerId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry same scanId (replayed ADMIT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{scannerId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/validate-ticket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"scannerId\": \"{{scannerId}}\",\n  \"scanId\": \"{{reservationId}}-redeem\",\n  \"mode\": \"REDEEM\",\n  \"clientTimestamp\": \"2026-10-04T19:44:20.887Z\",\n  \"gateId\": \"{{gateId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns the stored ADMIT', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.result).to.eql('ADMIT');",
+                  "  pm.expect(body.replayed).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Redeem again (ALREADY_USED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{scannerId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/validate-ticket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"scannerId\": \"{{scannerId}}\",\n  \"scanId\": \"{{reservationId}}-redeem-2\",\n  \"mode\": \"REDEEM\",\n  \"clientTimestamp\": \"2026-10-04T19:44:20.887Z\",\n  \"gateId\": \"{{gateId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns ALREADY_USED with first redemption', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.result).to.eql('ALREADY_USED');",
+                  "  pm.expect(body.firstRedemptionTime).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown ticket (NOT_FOUND)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{scannerId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/validate-ticket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketId\": \"tkt_unknown_postman\",\n  \"eventId\": \"{{eventId}}\",\n  \"scannerId\": \"{{scannerId}}\",\n  \"scanId\": \"{{reservationId}}-wrong-gate\",\n  \"mode\": \"VERIFY\",\n  \"clientTimestamp\": \"2026-10-04T19:44:20.887Z\",\n  \"gateId\": \"gate-uc-east\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('unknown ticket is NOT_FOUND before gate check', () => {",
+                  "  pm.expect(pm.response.json().result).to.eql('NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing mode returns 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{scannerId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/validate-ticket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketId\": \"t\",\n  \"eventId\": \"e\",\n  \"scannerId\": \"s\",\n  \"scanId\": \"x\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 400 INVALID_REQUEST', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error).to.eql('INVALID_REQUEST');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Scanner activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Client-Id",
+                "value": "postman-{{scannerId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/scanners/{{scannerId}}/scans?eventId={{eventId}}&limit=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('lists this scanner instance\\'s scans', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.scannerId).to.eql(pm.collectionVariables.get('scannerId'));",
+                  "  pm.expect(body.totalScans).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reservations (continued)",
+      "item": [
+        {
           "name": "Cancel confirmed reservation returns 409",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/v1/reservations/{{reservationId}}/cancel",
             "body": {
               "mode": "raw",
@@ -191,7 +526,12 @@
           "name": "Reserve then cancel",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/v1/reservations",
             "body": {
               "mode": "raw",
@@ -214,7 +554,12 @@
           "name": "Cancel held reservation",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/v1/reservations/{{reservationId}}/cancel",
             "body": {
               "mode": "raw",
@@ -238,7 +583,12 @@
           "name": "Overbooking returns 409",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/v1/reservations",
             "body": {
               "mode": "raw",
@@ -262,7 +612,12 @@
           "name": "Unknown reservation returns 404",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/v1/reservations/res_missing/cancel",
             "body": {
               "mode": "raw",
@@ -273,7 +628,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test('returns 404', () => pm.response.to.have.status(404));"]
+                "exec": [
+                  "pm.test('returns 404', () => pm.response.to.have.status(404));"
+                ]
               }
             }
           ]

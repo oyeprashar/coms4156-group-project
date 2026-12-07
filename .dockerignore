@@ -1,0 +1,8 @@
+.git
+.gradle
+build
+clients
+reports
+postman
+docs
+*.md

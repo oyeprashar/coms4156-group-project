@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<BugCollection version="4.10.5" sequence="0" timestamp="1793038207420" analysisTimestamp="1793038207420" release="">
+<BugCollection version="4.10.5" sequence="0" timestamp="1796661107760" analysisTimestamp="1796661107760" release="">
   <Project projectName="ticketing (spotbugsMain)">
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/repository/GateRepository.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/repository/InventoryRepository.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/repository/TicketRepository.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/repository/ReservationRepository.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/repository/EventRepository.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/repository/TicketScanRepository.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/config/ClientIdentificationFilter.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/config/ClockConfiguration.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/config/SeedDataRefresher.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/config/HoldExpiryScheduler.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/TicketStatus.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/InventoryEntity.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/ReservationStatus.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/EventEntity.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/GateEntity.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/VenueEntity.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/TicketScanEntity.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/ReservationEntity.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/entity/TicketEntity.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/controller/ReservationExceptionHandler.class</Jar>
@@ -22,12 +30,19 @@
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/CancellationError.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/ReservationService$1.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/EventService.class</Jar>
-    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/TicketService.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/EventAlreadyStartedException.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/TicketValidationService.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/ReservationCancellationException.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/ScanMode.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/TicketValidationService$ParsedScan.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/ReservationConfirmationException.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/ReservationService.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/HoldExpiryService.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/ValidationResult.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/InsufficientAvailabilityException.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/ConfirmationError.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/AdmissionPolicy.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/service/ScanConflictException.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/ConfirmReservationResponse.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/Event.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/PriceRange.class</Jar>
@@ -36,10 +51,13 @@
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/CancelReservationRequest.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/Venue.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/IssuedTicket.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/TicketValidationResponse.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/CancelReservationResponse.class</Jar>
-    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/Ticket.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/ScanSummary.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/TicketValidationRequest.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/ConfirmReservationRequest.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/EventSearchResponse.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/ScannerActivityResponse.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main/edu/columbia/coms4156/ticketing/pojo/ReservationResponse.class</Jar>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-webmvc/4.1.1/7d25a0b22f776c7cc0cc18a88188113400b2b011/spring-boot-starter-webmvc-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-data-jpa/4.1.1/e76828cd073e4eb1ae72fbcd07bf32c76baa76f6/spring-boot-starter-data-jpa-4.1.1.jar</AuxClasspathEntry>
@@ -112,7 +130,7 @@
     <SrcDir>/Users/adiunni/Github/coms4156-group-project/src/main/java</SrcDir>
   </Project>
   <Errors errors="0" missingClasses="0"></Errors>
-  <FindBugsSummary timestamp="Mon, 26 Oct 2026 14:10:07 -0400" total_classes="0" referenced_classes="0" total_bugs="0" total_size="0" num_packages="0" java_version="26.0.1" vm_version="26.0.1" cpu_seconds="7.57" clock_seconds="1.83" peak_mbytes="216.06" alloc_mbytes="6144.00" gc_seconds="0.03">
+  <FindBugsSummary timestamp="Mon, 7 Dec 2026 11:31:47 -0500" total_classes="0" referenced_classes="0" total_bugs="0" total_size="0" num_packages="0" java_version="26.0.1" vm_version="26.0.1" cpu_seconds="8.44" clock_seconds="2.10" peak_mbytes="301.51" alloc_mbytes="6144.00" gc_seconds="0.03">
     <FindBugsProfile></FindBugsProfile>
   </FindBugsSummary>
   <ClassFeatures></ClassFeatures>

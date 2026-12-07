@@ -4,6 +4,10 @@
 <span class="fc" id="L4">public enum CancellationError {</span>
 <span class="fc" id="L5">  RESERVATION_NOT_FOUND,</span>
 <span class="fc" id="L6">  RESERVATION_NOT_OWNED,</span>
-<span class="fc" id="L7">  RESERVATION_ALREADY_CONFIRMED</span>
+<span class="fc" id="L7">  RESERVATION_ALREADY_CONFIRMED,</span>
+  // Added after static analysis found that cancelling an expired or cancelled reservation
+  // returned HTTP 500. AI Generated (Claude Code, Claude Opus 5.5).
+<span class="fc" id="L10">  RESERVATION_EXPIRED,</span>
+<span class="fc" id="L11">  RESERVATION_ALREADY_CANCELLED</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

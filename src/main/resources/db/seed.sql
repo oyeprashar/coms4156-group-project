@@ -1,3 +1,13 @@
+-- Sample data for the ticketing service (PostgreSQL).
+--
+-- Safe to run any number of times. Event start times are relative to now() and are refreshed on
+-- every run: upcoming events stay upcoming, and evt_gate_demo starts two hours after the seed
+-- runs, which is inside the ticket validation entry window. Load it with SEED_DATABASE=always:
+-- the service then runs it on startup and again every hour (SeedDataRefresher), so the data
+-- never goes stale on a long-running cloud instance. It can also be run with psql.
+--
+-- Relative times, gates, evt_gate_demo, and its restock: AI Generated (Claude Code,
+-- Claude Opus 5.5), reviewed by Aditya Unnikrishnan.
 
 -- Seed venues
 INSERT INTO venues (venue_id, name, city) VALUES
@@ -5,6 +15,15 @@ INSERT INTO venues (venue_id, name, city) VALUES
   ('venue_002', 'Barclays Center', 'Brooklyn'),
   ('venue_003', 'United Center', 'Chicago')
     ON CONFLICT (venue_id) DO NOTHING;
+
+-- Seed entrance gates used by ticket validation (Operation 4)
+INSERT INTO venue_gates (gate_id, venue_id, name) VALUES
+  ('gate-msg-north', 'venue_001', 'MSG North (7th Ave)'),
+  ('gate-msg-south', 'venue_001', 'MSG South (8th Ave)'),
+  ('gate-barclays-main', 'venue_002', 'Barclays Main Plaza'),
+  ('gate-uc-east', 'venue_003', 'United Center East'),
+  ('gate-uc-west', 'venue_003', 'United Center West')
+    ON CONFLICT (gate_id) DO NOTHING;
 
 -- Seed events
 INSERT INTO events (
@@ -17,36 +36,39 @@ INSERT INTO events (
     currency,
     venue_id
 ) VALUES
+      ('evt_gate_demo', 'Doors Open Demo Night', 'concert',
+       now() + interval '2 hours', 40.00, 90.00, 'USD', 'venue_001'),
+
       ('evt_001', 'Coldplay Live', 'concert',
-       '2026-11-15 19:30:00-05', 85.00, 240.00, 'USD', 'venue_001'),
+       date_trunc('hour', now()) + interval '14 days 19 hours', 85.00, 240.00, 'USD', 'venue_001'),
 
       ('evt_002', 'NBA Basketball Night', 'sports',
-       '2026-11-20 18:00:00-05', 50.00, 180.00, 'USD', 'venue_002'),
+       date_trunc('hour', now()) + interval '19 days 18 hours', 50.00, 180.00, 'USD', 'venue_002'),
 
       ('evt_003', 'Taylor Swift Tribute', 'concert',
-       '2026-12-05 20:00:00-05', 60.00, 150.00, 'USD', 'venue_001'),
+       date_trunc('hour', now()) + interval '34 days 20 hours', 60.00, 150.00, 'USD', 'venue_001'),
 
       ('evt_004', 'Comedy Festival', 'comedy',
-       '2026-12-10 19:00:00-05', 30.00, 100.00, 'USD', 'venue_002'),
+       date_trunc('hour', now()) + interval '39 days 19 hours', 30.00, 100.00, 'USD', 'venue_002'),
 
       ('evt_005', 'Chicago Bulls Night', 'sports',
-       '2026-12-15 19:30:00-06', 75.00, 220.00, 'USD', 'venue_003'),
+       date_trunc('hour', now()) + interval '44 days 19 hours', 75.00, 220.00, 'USD', 'venue_003'),
 
       ('evt_006', 'Rock Music Festival', 'concert',
-       '2027-01-10 18:00:00-05', 90.00, 250.00, 'USD', 'venue_001'),
+       date_trunc('hour', now()) + interval '70 days 18 hours', 90.00, 250.00, 'USD', 'venue_001'),
 
       ('evt_007', 'Stand-Up Comedy Special', 'comedy',
-       '2027-01-20 20:00:00-05', 25.00, 85.00, 'USD', 'venue_002'),
+       date_trunc('hour', now()) + interval '80 days 20 hours', 25.00, 85.00, 'USD', 'venue_002'),
 
       ('evt_008', 'Basketball Championship', 'sports',
-       '2027-02-14 19:00:00-06', 100.00, 350.00, 'USD', 'venue_003'),
+       date_trunc('hour', now()) + interval '105 days 19 hours', 100.00, 350.00, 'USD', 'venue_003'),
 
       ('evt_009', 'Jazz Night', 'concert',
-       '2027-03-05 20:00:00-05', 40.00, 120.00, 'USD', 'venue_001'),
+       date_trunc('hour', now()) + interval '124 days 20 hours', 40.00, 120.00, 'USD', 'venue_001'),
 
       ('evt_010', 'International Comedy Tour', 'comedy',
-       '2027-03-20 19:30:00-04', 35.00, 110.00, 'USD', 'venue_002')
-    ON CONFLICT (event_id) DO NOTHING;
+       date_trunc('hour', now()) + interval '139 days 19 hours', 35.00, 110.00, 'USD', 'venue_002')
+    ON CONFLICT (event_id) DO UPDATE SET start_time = EXCLUDED.start_time;
 
 -- Seed ticket inventory
 INSERT INTO inventory (
@@ -54,6 +76,7 @@ INSERT INTO inventory (
     total_tickets,
     available_tickets
 ) VALUES
+      ('evt_gate_demo', 500, 500),
       ('evt_001', 1000, 842),
       ('evt_002', 800, 500),
       ('evt_003', 1200, 950),
@@ -66,8 +89,16 @@ INSERT INTO inventory (
       ('evt_010', 900, 650)
     ON CONFLICT (event_id) DO NOTHING;
 
--- Sample held reservation for trying reservation confirmation before
--- the reservation API exists
+-- Restock the demo event when fewer than 100 tickets are left, so repeated demos and cloud E2E
+-- runs never sell it out. Tickets already sold stay sold: total_tickets grows by the number of
+-- seats added, so total_tickets - available_tickets is still the number sold.
+UPDATE inventory
+   SET total_tickets = total_tickets + (500 - available_tickets),
+       available_tickets = 500
+ WHERE event_id = 'evt_gate_demo' AND available_tickets < 100;
+
+-- Sample held reservation for trying reservation confirmation without first calling the
+-- reservation API
 INSERT INTO reservations (
     reservation_id,
     event_id,
@@ -76,5 +107,5 @@ INSERT INTO reservations (
     status,
     expires_at
 ) VALUES
-      ('res_demo_001', 'evt_001', 'cust_001', 2, 'HELD', '2027-12-31 23:59:00-05')
+      ('res_demo_001', 'evt_001', 'cust_001', 2, 'HELD', now() + interval '365 days')
     ON CONFLICT (reservation_id) DO NOTHING;

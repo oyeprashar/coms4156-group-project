@@ -1,0 +1,41 @@
+// AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan.
+//
+// End-to-end tests: drive both client programs against a running ticketing service.
+//   ./gradlew -p clients :e2e:cloudTest                                  # the deployed service
+//   ./gradlew -p clients :e2e:test -Pe2e.baseUrl=http://localhost:8080   # any other service
+// `test` is part of `./gradlew -p clients build`, so it is skipped unless a URL is given
+// (property or TICKETING_BASE_URL); a normal build never writes to the cloud database.
+// `cloudTest` always runs, against the Cloud Run URL below unless -Pe2e.baseUrl is given.
+def cloudUrl = 'https://ticketing-30511452582.us-east1.run.app'
+
+dependencies {
+    testImplementation project(':storefront')
+    testImplementation project(':gate-scanner')
+}
+
+def configureE2e = { Test task, String baseUrl ->
+    task.systemProperty 'e2e.baseUrl', baseUrl
+    task.inputs.property('e2e.baseUrl', baseUrl)
+    // Some tests start each client as its own operating-system process (a separate JVM), the way
+    // separate machines would run them; they need the clients' runtime classpath.
+    task.doFirst {
+        task.systemProperty 'e2e.clientClasspath', task.classpath.asPath
+    }
+    // E2E tests talk to a live service, so never treat them as up to date.
+    task.outputs.upToDateWhen { false }
+    task.testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+}
+
+tasks.named('test') {
+    configureE2e(it, (project.findProperty('e2e.baseUrl') ?: System.getenv('TICKETING_BASE_URL') ?: '') as String)
+}
+
+tasks.register('cloudTest', Test) {
+    description = 'Runs the end-to-end tests against the deployed Cloud Run service.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    configureE2e(it, (project.findProperty('e2e.baseUrl') ?: cloudUrl) as String)
+}

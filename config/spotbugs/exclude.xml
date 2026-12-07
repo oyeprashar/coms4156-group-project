@@ -17,9 +17,21 @@
     </Or>
   </Match>
 
-  <!-- Tests format JSON text blocks, where a literal newline is harmless. -->
+  <!--
+    SeedDataRefresher keeps the application's connection pool, which Spring injects and every
+    repository shares by design. A defensive copy of a DataSource is not possible.
+  -->
   <Match>
-    <Class name="~.*Test(s)?"/>
+    <Class name="edu.columbia.coms4156.ticketing.config.SeedDataRefresher"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!--
+    Tests format JSON text blocks, where a literal newline is harmless. The pattern also
+    matches nested test classes (Outer$Inner) and shared test base classes (*TestSupport).
+  -->
+  <Match>
+    <Class name="~.*(Test|Tests|TestSupport)(\$.*)?"/>
     <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
   </Match>
 </FindBugsFilter>

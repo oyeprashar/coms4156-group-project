@@ -35,8 +35,19 @@ public class TicketEntity {
   @Column(name = &quot;issued_at&quot;, nullable = false)
   private OffsetDateTime issuedAt;
 
+  // Redemption fields were added for ticket validation (Operation 4).
+  // AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan.
+  @Column(name = &quot;redeemed_at&quot;)
+  private OffsetDateTime redeemedAt;
+
+  @Column(name = &quot;redeemed_gate_id&quot;)
+  private String redeemedGateId;
+
+  @Column(name = &quot;redeemed_scanner_id&quot;)
+  private String redeemedScannerId;
+
   /** Required by JPA. */
-<span class="fc" id="L39">  protected TicketEntity() {}</span>
+<span class="fc" id="L50">  protected TicketEntity() {}</span>
 
   /** Creates a ticket issued against a reservation. */
   public TicketEntity(
@@ -44,37 +55,63 @@ public class TicketEntity {
       EventEntity event,
       ReservationEntity reservation,
       TicketStatus status,
-<span class="fc" id="L47">      OffsetDateTime issuedAt) {</span>
+<span class="fc" id="L58">      OffsetDateTime issuedAt) {</span>
 
-<span class="fc" id="L49">    this.ticketId = ticketId;</span>
-<span class="fc" id="L50">    this.event = event;</span>
-<span class="fc" id="L51">    this.reservation = reservation;</span>
-<span class="fc" id="L52">    this.status = status;</span>
-<span class="fc" id="L53">    this.issuedAt = issuedAt;</span>
-<span class="fc" id="L54">  }</span>
+<span class="fc" id="L60">    this.ticketId = ticketId;</span>
+<span class="fc" id="L61">    this.event = event;</span>
+<span class="fc" id="L62">    this.reservation = reservation;</span>
+<span class="fc" id="L63">    this.status = status;</span>
+<span class="fc" id="L64">    this.issuedAt = issuedAt;</span>
+<span class="fc" id="L65">  }</span>
 
   public String getTicketId() {
-<span class="fc" id="L57">    return ticketId;</span>
+<span class="fc" id="L68">    return ticketId;</span>
   }
 
   public EventEntity getEvent() {
-<span class="fc" id="L61">    return event;</span>
+<span class="fc" id="L72">    return event;</span>
   }
 
   public ReservationEntity getReservation() {
-<span class="fc" id="L65">    return reservation;</span>
+<span class="fc" id="L76">    return reservation;</span>
   }
 
   public TicketStatus getStatus() {
-<span class="fc" id="L69">    return status;</span>
+<span class="fc" id="L80">    return status;</span>
   }
 
   public void setStatus(TicketStatus status) {
-<span class="nc" id="L73">    this.status = status;</span>
-<span class="nc" id="L74">  }</span>
+<span class="nc" id="L84">    this.status = status;</span>
+<span class="nc" id="L85">  }</span>
 
   public OffsetDateTime getIssuedAt() {
-<span class="nc" id="L77">    return issuedAt;</span>
+<span class="fc" id="L88">    return issuedAt;</span>
+  }
+
+  /**
+   * Marks the ticket as used for entry. AI Generated (Claude Code, Claude Opus 5.5).
+   *
+   * @param redeemedAt server time of the redemption
+   * @param gateId gate the ticket was redeemed at, or {@code null} if the scanner sent none
+   * @param scannerId scanner instance that redeemed the ticket
+   */
+  public void redeem(OffsetDateTime redeemedAt, String gateId, String scannerId) {
+<span class="fc" id="L99">    this.status = TicketStatus.REDEEMED;</span>
+<span class="fc" id="L100">    this.redeemedAt = redeemedAt;</span>
+<span class="fc" id="L101">    this.redeemedGateId = gateId;</span>
+<span class="fc" id="L102">    this.redeemedScannerId = scannerId;</span>
+<span class="fc" id="L103">  }</span>
+
+  public OffsetDateTime getRedeemedAt() {
+<span class="fc" id="L106">    return redeemedAt;</span>
+  }
+
+  public String getRedeemedGateId() {
+<span class="fc" id="L110">    return redeemedGateId;</span>
+  }
+
+  public String getRedeemedScannerId() {
+<span class="fc" id="L114">    return redeemedScannerId;</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,13 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<BugCollection version="4.10.5" sequence="0" timestamp="1793038207420" analysisTimestamp="1793038207420" release="">
+<BugCollection version="4.10.5" sequence="0" timestamp="1796661107769" analysisTimestamp="1796661107769" release="">
   <Project projectName="ticketing (spotbugsTest)">
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/config/HoldExpirySchedulerTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/config/ClientIdentificationFilterTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/config/ClientIdentificationFilterTest$1.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/config/ClientIdentificationFilterTest$2.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/entity/TicketEntityTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/integration/HoldExpiryIntegrationTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/integration/PostgresIntegrationTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/integration/ConcurrentRedemptionIntegrationTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/integration/TicketControllerIntegrationTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/integration/HoldExpirySchedulerIntegrationTest.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/controller/ReservationControllerIntegrationTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/support/TestDatabase.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/support/ValidationWorld.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/support/InMemoryValidationStores.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/TicketingApplicationTests.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/api/TicketValidationApiTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/api/ApiPartitionsTest$CancelReservation.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/api/ApiPartitionsTest$ConfirmReservation.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/api/ApiTestSupport.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/api/ApiPartitionsTest.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/api/TicketingApiTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/api/ApiPartitionsTest$ReserveTickets.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/api/ApiPartitionsTest$SearchEvents.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/ReservationServiceTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/TicketValidationServiceTest$ScanIdConflicts.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/HoldExpiryServiceTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/ScanModeTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/TicketValidationScenarios.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/TicketValidationServiceTest$RequestValidation.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/ValidationResultTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/AdmissionPolicyTest.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/EventServiceTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/TicketValidationServiceTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/TicketValidationServiceTest$ScannerActivity.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/ReservationCancelServiceTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/TicketValidationScenarioIntegrationTest.class</Jar>
+    <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/service/TicketValidationScenarioUnitTest.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/MockitoConfigurationTests.class</Jar>
     <AuxClasspathEntry>/Users/adiunni/Github/coms4156-group-project/build/classes/java/main</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/Github/coms4156-group-project/build/resources/main</AuxClasspathEntry>
@@ -15,6 +46,9 @@
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-webmvc/4.1.1/7d25a0b22f776c7cc0cc18a88188113400b2b011/spring-boot-starter-webmvc-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-data-jpa/4.1.1/e76828cd073e4eb1ae72fbcd07bf32c76baa76f6/spring-boot-starter-data-jpa-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/io.rest-assured/rest-assured/6.3.0/65ef8ccd319b63e2c8dbad5b39d4ee0a13a807c1/rest-assured-6.3.0.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-testcontainers/4.1.1/54b678c428168634fab8719add731fa9cc2b0dcd/spring-boot-testcontainers-4.1.1.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.testcontainers/testcontainers-junit-jupiter/2.0.5/89bd1ef45ec60b17b323c747da1e6f2af6187543/testcontainers-junit-jupiter-2.0.5.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.testcontainers/testcontainers-postgresql/2.0.5/a7a9f748bb0e043098d3fc36d4929538ee0f6de8/testcontainers-postgresql-2.0.5.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-jackson-test/4.1.1/78ce2c2dcdd85bdc092f2a948d7407227a25dd2/spring-boot-starter-jackson-test-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-jackson/4.1.1/f8cd6a81994a207a808564515e5104548d1967bb/spring-boot-starter-jackson-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-tomcat/4.1.1/8a7b2b2fd2ec40ed7e56359fb68c9a8b5fde315c/spring-boot-starter-tomcat-4.1.1.jar</AuxClasspathEntry>
@@ -36,8 +70,11 @@
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/io.rest-assured/xml-path/6.3.0/5f08c28793b282eb422efe15810249fb10662a86/xml-path-6.3.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.ccil.cowan.tagsoup/tagsoup/1.2.1/5584627487e984c03456266d3f8802eb85a9ce97/tagsoup-1.2.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/io.rest-assured/json-path/6.3.0/b323b7178d2b4c824730fc869cbb176653b888a4/json-path-6.3.0.jar</AuxClasspathEntry>
-    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-logging/4.1.1/c6831fe833182419def54db4c41fc34ce71f4fc5/spring-boot-starter-logging-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-autoconfigure/4.1.1/53c1c604301b4183faa480a5b9f2fd86a2f043c3/spring-boot-autoconfigure-4.1.1.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.testcontainers/testcontainers-jdbc/2.0.5/8b93b3febba94df8a3bd67c9fde8f63c8ddf2177/testcontainers-jdbc-2.0.5.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.testcontainers/testcontainers-database-commons/2.0.5/bc1eeea337c461c108507f596122b3e6fdb62122/testcontainers-database-commons-2.0.5.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.testcontainers/testcontainers/2.0.5/7e5013c78fd678ba8958db23c6883274019f2f2f/testcontainers-2.0.5.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-logging/4.1.1/c6831fe833182419def54db4c41fc34ce71f4fc5/spring-boot-starter-logging-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-tomcat-runtime/4.1.1/397ae80a471fa432ef858230c7d52498ee20ecd/spring-boot-starter-tomcat-runtime-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.springframework.data/spring-data-jpa/4.1.1/44e75d6aaa629c40e03277eddacb2ed5ddd10955/spring-data-jpa-4.1.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/jakarta.annotation/jakarta.annotation-api/3.0.0/54f928fadec906a99d558536756d171917b9d936/jakarta.annotation-api-3.0.0.jar</AuxClasspathEntry>
@@ -81,22 +118,26 @@
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.xmlunit/xmlunit-core/2.11.0/85521d7f60fb599a4ac1bdec0d19628c3a264156/xmlunit-core-2.11.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.3.6/63e78ca6cd446c0ad166d14f03ed99e7efb3896d/commons-logging-1.3.6.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.21.0/d95f998db5f89900fe895daf6cd2cddcb2f1d64b/commons-codec-1.21.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.groovy/groovy-xml/5.0.8/2e36bcf3603bd78cdae70c223e982bb8bcb3a805/groovy-xml-5.0.8.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.groovy/groovy/5.0.8/e2ff7e471b4693d07877409761207c6c27c88b5a/groovy-5.0.8.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.groovy/groovy-json/5.0.8/586342fe9600f7f5c9f0c0ec1661a376412f6970/groovy-json-5.0.8.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/io.rest-assured/rest-assured-common/6.3.0/92e7cca55e15368723a2c97110de4996aa9b75c2/rest-assured-common-6.3.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.20.0/65897b3e5731220962e659e001904af3c3cbeba9/commons-lang3-3.20.0.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/com.github.docker-java/docker-java-api/3.7.1/2df91233a782749e85139991cc94d4ef40b59038/docker-java-api-3.7.1.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/com.github.docker-java/docker-java-transport-zerodep/3.7.1/6b1af9996b2004703a41e0fbbf1031cabbbe4e6b/docker-java-transport-zerodep-3.7.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/ch.qos.logback/logback-classic/1.5.38/bc5873cb4a7f502ce18ce2977d98ad26b9f96444/logback-classic-1.5.38.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/bafb12d62913815e040218e34c80d75ad6db09c1/log4j-to-slf4j-2.25.5.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.slf4j/jul-to-slf4j/2.0.18/79739c98001d5c9d078d087d5a348ec9e474ec8f/jul-to-slf4j-2.0.18.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.18/78a9e7a37cd6360e0b818e86341b24123d28d4df/slf4j-api-2.0.18.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.rnorth.duct-tape/duct-tape/1.0.8/92edc22a9ab2f3e17c9bf700aaee377d50e8b530/duct-tape-1.0.8.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/tools.jackson.core/jackson-core/3.1.5/ccd7eb3269b8d33bc097b36770f367cdfe2f1150/jackson-core-3.1.5.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/tools.jackson.core/jackson-databind/3.1.5/782178f0b1fe088803c03b85eb9a406f60519044/jackson-databind-3.1.5.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.tomcat.embed/tomcat-embed-websocket/11.0.24/8cd43556888f042c90115d54b124a4648f2b413f/tomcat-embed-websocket-11.0.24.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.tomcat.embed/tomcat-embed-core/11.0.24/172bb449cba1a8ffcffa249727907602a4cc899/tomcat-embed-core-11.0.24.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.tomcat.embed/tomcat-embed-el/11.0.24/3eafa072a45e67081452e56576ab4fe68b525fb5/tomcat-embed-el-11.0.24.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/io.micrometer/micrometer-observation/1.17.1/24c0b05bc06a9ab6f4e09a48949b6eccc179ca15/micrometer-observation-1.17.1.jar</AuxClasspathEntry>
-    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.18/78a9e7a37cd6360e0b818e86341b24123d28d4df/slf4j-api-2.0.18.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.hibernate.orm/hibernate-core/7.4.5.Final/38682c980381214df8aa66bec69d183bf91e2926/hibernate-core-7.4.5.Final.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.2/fc3db6d844df652a3d5db31c87fa12757f13691d/antlr4-runtime-4.13.2.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.aspectj/aspectjweaver/1.9.25.1/a713c790da4d794c7dfb542b550d4e44898d5e23/aspectjweaver-1.9.25.1.jar</AuxClasspathEntry>
@@ -108,12 +149,16 @@
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.25.5/6c80ea65e41f7858f7e15cb390c98c36167c7b3a/log4j-api-2.25.5.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/io.micrometer/micrometer-commons/1.17.1/b1c3fdea68c5a81495cf1c16cf2905c5ad9f30d2/micrometer-commons-1.17.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.1/3d60fd98eb8ade73004f4195c37b6317e02cf3d7/jspecify-1.0.1.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/17.0.0/8ceead41f4e71821919dbdb7a9847608f1a938cb/annotations-17.0.0.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/com.fasterxml.jackson.core/jackson-annotations/2.21/b1bc1868bf02dc0bd6c7836257a036a331005309/jackson-annotations-2.21.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/com.github.docker-java/docker-java-transport/3.7.1/7b8f1b7486e83f2871d9f98a7e12c529dfddc9c2/docker-java-transport-3.7.1.jar</AuxClasspathEntry>
+    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.18.1/b27ba04287cc4abe769642fe8318d39fc89bf937/jna-5.18.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/ch.qos.logback/logback-core/1.5.38/7b1d133b29bf42ff268cf3f71d1308b80480fb8d/logback-core-1.5.38.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/biz.aQute.bnd/biz.aQute.bnd.annotation/7.1.0/2f2be18c936d08cf46ea6cfa0043f34afdf38705/biz.aQute.bnd.annotation-7.1.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.38.0/fc0ae991433e8590ba51cd558421478318a74c8c/error_prone_annotations-2.38.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.osgi/org.osgi.annotation.bundle/2.0.0/f5c2cd6e670c3c5d440d3003efd5ef2ead5c68eb/org.osgi.annotation.bundle-2.0.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.osgi/org.osgi.annotation.versioning/1.1.2/dc3cd4ec96c0b3c5459fe00694bd73a816ecf93e/org.osgi.annotation.versioning-1.1.2.jar</AuxClasspathEntry>
-    <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/com.fasterxml.jackson.core/jackson-annotations/2.21/b1bc1868bf02dc0bd6c7836257a036a331005309/jackson-annotations-2.21.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/jakarta.persistence/jakarta.persistence-api/3.2.0/bb75a113f3fa191c2c7ee7b206d8e674251b3129/jakarta.persistence-api-3.2.0.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/jakarta.transaction/jakarta.transaction-api/2.0.1/51a520e3fae406abb84e2e1148e6746ce3f80a1a/jakarta.transaction-api-2.0.1.jar</AuxClasspathEntry>
     <AuxClasspathEntry>/Users/adiunni/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.7.1/f0ed132a49244b042cd0e15702ab9f2ce3cc8436/asm-9.7.1.jar</AuxClasspathEntry>
@@ -125,7 +170,7 @@
     <SrcDir>/Users/adiunni/Github/coms4156-group-project/src/test/java</SrcDir>
   </Project>
   <Errors errors="0" missingClasses="0"></Errors>
-  <FindBugsSummary timestamp="Mon, 26 Oct 2026 14:10:07 -0400" total_classes="0" referenced_classes="0" total_bugs="0" total_size="0" num_packages="0" java_version="26.0.1" vm_version="26.0.1" cpu_seconds="7.17" clock_seconds="1.78" peak_mbytes="257.88" alloc_mbytes="6144.00" gc_seconds="0.03">
+  <FindBugsSummary timestamp="Mon, 7 Dec 2026 11:31:47 -0500" total_classes="0" referenced_classes="0" total_bugs="0" total_size="0" num_packages="0" java_version="26.0.1" vm_version="26.0.1" cpu_seconds="9.77" clock_seconds="2.34" peak_mbytes="468.67" alloc_mbytes="6144.00" gc_seconds="0.04">
     <FindBugsProfile></FindBugsProfile>
   </FindBugsSummary>
   <ClassFeatures></ClassFeatures>

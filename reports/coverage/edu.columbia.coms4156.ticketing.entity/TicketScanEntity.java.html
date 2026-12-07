@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicketScanEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.entity</a> &gt; <span class="el_source">TicketScanEntity.java</span></div><h1>TicketScanEntity.java</h1><pre class="source lang-java linenums">/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed and edited by Aditya Unnikrishnan. */
+
+package edu.columbia.coms4156.ticketing.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
+
+/**
+ * One processed ticket scan, stored for every call to the ticket validation endpoint.
+ *
+ * &lt;p&gt;The scan ID is the primary key, so a scanner that retries a request with the same scan ID
+ * gets back the stored result instead of a second decision. The scanner ID records which client
+ * instance sent the scan, which lets the service tell gate scanner instances apart. Ticket and
+ * event IDs are stored as plain values rather than foreign keys because scans of unknown tickets
+ * are recorded too.
+ */
+@Entity
+@Table(
+    name = &quot;ticket_scans&quot;,
+    indexes = {
+      @Index(name = &quot;idx_ticket_scans_scanner&quot;, columnList = &quot;scanner_id, server_time&quot;),
+      @Index(name = &quot;idx_ticket_scans_ticket&quot;, columnList = &quot;ticket_id&quot;)
+    })
+public class TicketScanEntity {
+
+  @Id
+  @Column(name = &quot;scan_id&quot;, length = 64)
+  private String scanId;
+
+  @Column(name = &quot;ticket_id&quot;, nullable = false, length = 64)
+  private String ticketId;
+
+  @Column(name = &quot;event_id&quot;, nullable = false, length = 64)
+  private String eventId;
+
+  @Column(name = &quot;reservation_id&quot;, length = 64)
+  private String reservationId;
+
+  @Column(name = &quot;scanner_id&quot;, nullable = false, length = 64)
+  private String scannerId;
+
+  @Column(name = &quot;gate_id&quot;, length = 64)
+  private String gateId;
+
+  @Column(nullable = false, length = 16)
+  private String mode;
+
+  @Column(nullable = false, length = 32)
+  private String result;
+
+  @Column(name = &quot;client_timestamp&quot;)
+  private OffsetDateTime clientTimestamp;
+
+  @Column(name = &quot;server_time&quot;, nullable = false)
+  private OffsetDateTime serverTime;
+
+  @Column(name = &quot;redemption_time&quot;)
+  private OffsetDateTime redemptionTime;
+
+  @Column(name = &quot;redemption_gate&quot;, length = 64)
+  private String redemptionGate;
+
+  /** Required by JPA. */
+<span class="fc" id="L68">  protected TicketScanEntity() {}</span>
+
+  /**
+   * Creates a scan record.
+   *
+   * @param scanId client-generated scan identifier, unique per scan attempt
+   * @param ticketId scanned ticket ID, which may not exist
+   * @param eventId event the scanner is admitting people to
+   * @param reservationId optional reservation ID sent by the scanner
+   * @param scannerId identifier of the scanner instance that sent the scan
+   * @param gateId optional gate the scan was made at
+   * @param mode VERIFY or REDEEM
+   * @param result validation result code
+   * @param clientTimestamp scanner clock time, stored for auditing only
+   * @param serverTime time the service processed the scan
+   * @param redemptionTime redemption time for ADMIT, or the first redemption for ALREADY_USED
+   * @param redemptionGate gate of that redemption, if known
+   */
+  public TicketScanEntity(
+      String scanId,
+      String ticketId,
+      String eventId,
+      String reservationId,
+      String scannerId,
+      String gateId,
+      String mode,
+      String result,
+      OffsetDateTime clientTimestamp,
+      OffsetDateTime serverTime,
+      OffsetDateTime redemptionTime,
+<span class="fc" id="L98">      String redemptionGate) {</span>
+<span class="fc" id="L99">    this.scanId = scanId;</span>
+<span class="fc" id="L100">    this.ticketId = ticketId;</span>
+<span class="fc" id="L101">    this.eventId = eventId;</span>
+<span class="fc" id="L102">    this.reservationId = reservationId;</span>
+<span class="fc" id="L103">    this.scannerId = scannerId;</span>
+<span class="fc" id="L104">    this.gateId = gateId;</span>
+<span class="fc" id="L105">    this.mode = mode;</span>
+<span class="fc" id="L106">    this.result = result;</span>
+<span class="fc" id="L107">    this.clientTimestamp = clientTimestamp;</span>
+<span class="fc" id="L108">    this.serverTime = serverTime;</span>
+<span class="fc" id="L109">    this.redemptionTime = redemptionTime;</span>
+<span class="fc" id="L110">    this.redemptionGate = redemptionGate;</span>
+<span class="fc" id="L111">  }</span>
+
+  public String getScanId() {
+<span class="fc" id="L114">    return scanId;</span>
+  }
+
+  public String getTicketId() {
+<span class="fc" id="L118">    return ticketId;</span>
+  }
+
+  public String getEventId() {
+<span class="fc" id="L122">    return eventId;</span>
+  }
+
+  public String getReservationId() {
+<span class="fc" id="L126">    return reservationId;</span>
+  }
+
+  public String getScannerId() {
+<span class="fc" id="L130">    return scannerId;</span>
+  }
+
+  public String getGateId() {
+<span class="fc" id="L134">    return gateId;</span>
+  }
+
+  public String getMode() {
+<span class="fc" id="L138">    return mode;</span>
+  }
+
+  public String getResult() {
+<span class="fc" id="L142">    return result;</span>
+  }
+
+  public OffsetDateTime getClientTimestamp() {
+<span class="fc" id="L146">    return clientTimestamp;</span>
+  }
+
+  public OffsetDateTime getServerTime() {
+<span class="fc" id="L150">    return serverTime;</span>
+  }
+
+  public OffsetDateTime getRedemptionTime() {
+<span class="fc" id="L154">    return redemptionTime;</span>
+  }
+
+  public String getRedemptionGate() {
+<span class="fc" id="L158">    return redemptionGate;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

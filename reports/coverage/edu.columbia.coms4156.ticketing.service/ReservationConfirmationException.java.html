@@ -3,22 +3,25 @@
 /** Thrown when a reservation cannot be confirmed. */
 public class ReservationConfirmationException extends RuntimeException {
 
+  // Added for PMD MissingSerialVersionUID. AI Generated (Claude Code, Claude Opus 5.5).
+  private static final long serialVersionUID = 1L;
+
   private final ConfirmationError error;
   private final String reservationId;
 
   /** Creates an exception for a rejected confirmation of the given reservation. */
   public ReservationConfirmationException(ConfirmationError error, String reservationId) {
-<span class="fc" id="L11">    super(error.name());</span>
-<span class="fc" id="L12">    this.error = error;</span>
-<span class="fc" id="L13">    this.reservationId = reservationId;</span>
-<span class="fc" id="L14">  }</span>
+<span class="fc" id="L14">    super(error.name());</span>
+<span class="fc" id="L15">    this.error = error;</span>
+<span class="fc" id="L16">    this.reservationId = reservationId;</span>
+<span class="fc" id="L17">  }</span>
 
   public ConfirmationError getError() {
-<span class="fc" id="L17">    return error;</span>
+<span class="fc" id="L20">    return error;</span>
   }
 
   public String getReservationId() {
-<span class="fc" id="L21">    return reservationId;</span>
+<span class="fc" id="L24">    return reservationId;</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

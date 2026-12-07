@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Ticketing Service" tests="18" time="0.163">
+  <testsuite name="Events / Search all upcoming events" id="27b6878f-d45e-44aa-9704-a90fdfe21c51" timestamp="2026-12-07T16:26:55.850Z" tests="2" failures="0" errors="0" time="0.035">
+    <testcase name="returns 200" time="0.035" classname="EventsSearchAllUpcomingEvents"/>
+    <testcase name="has events and count" time="0.035" classname="EventsSearchAllUpcomingEvents"/>
+  </testsuite>
+  <testsuite name="Events / Search with filters" id="5576b92f-2297-4141-822f-94023b816291" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.015">
+    <testcase name="returns 200" time="0.015" classname="EventsSearchWithFilters"/>
+  </testsuite>
+  <testsuite name="Events / Invalid price range returns 400" id="be83fc2c-3dad-42dc-a429-3126f58f51bb" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="returns 400" time="0.002" classname="EventsInvalidPriceRangeReturns400"/>
+  </testsuite>
+  <testsuite name="Reservations / Reserve tickets" id="8e920766-ab6a-4ba3-8b93-d1dfb45abde2" timestamp="2026-12-07T16:26:55.850Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="returns 201" time="0.010" classname="ReservationsReserveTickets"/>
+    <testcase name="reservation is held" time="0.010" classname="ReservationsReserveTickets"/>
+  </testsuite>
+  <testsuite name="Reservations / Confirm reservation" id="75652568-3c4b-49a1-a458-cddb4df14f7b" timestamp="2026-12-07T16:26:55.850Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="returns 200" time="0.011" classname="ReservationsConfirmReservation"/>
+    <testcase name="issues one ticket per seat" time="0.011" classname="ReservationsConfirmReservation"/>
+  </testsuite>
+  <testsuite name="Reservations / Retry confirm with same key returns same tickets" id="191f0c8d-5d8b-47d6-b9ee-8acc1dc12ea1" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="returns 200" time="0.008" classname="ReservationsRetryConfirmWithSameKeyReturnsSameTickets"/>
+  </testsuite>
+  <testsuite name="Ticket validation / Verify ticket (VALID, not used)" id="ff47d95a-1881-4a9e-b7a3-7a9a632984a4" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="returns VALID" time="0.009" classname="TicketValidationVerifyTicketValidNotUsed"/>
+  </testsuite>
+  <testsuite name="Ticket validation / Redeem ticket (ADMIT)" id="ad209350-5439-469e-ab81-857459be60e4" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.012">
+    <testcase name="returns ADMIT with redemption time" time="0.012" classname="TicketValidationRedeemTicketAdmit"/>
+  </testsuite>
+  <testsuite name="Ticket validation / Retry same scanId (replayed ADMIT)" id="08e11ae1-e820-4d08-bda0-784588dfa327" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="returns the stored ADMIT" time="0.005" classname="TicketValidationRetrySameScanIdReplayedAdmit"/>
+  </testsuite>
+  <testsuite name="Ticket validation / Redeem again (ALREADY_USED)" id="5fe48f79-20b7-41e1-911f-3fca8e1f8113" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="returns ALREADY_USED with first redemption" time="0.007" classname="TicketValidationRedeemAgainAlreadyUsed"/>
+  </testsuite>
+  <testsuite name="Ticket validation / Unknown ticket (NOT_FOUND)" id="bf62f0d5-fb75-4217-ac0d-d73532f1c754" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="unknown ticket is NOT_FOUND before gate check" time="0.007" classname="TicketValidationUnknownTicketNotFound"/>
+  </testsuite>
+  <testsuite name="Ticket validation / Missing mode returns 400" id="22aa2061-8eb0-4ff5-b3f8-5b2716908947" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="returns 400 INVALID_REQUEST" time="0.002" classname="TicketValidationMissingModeReturns400"/>
+  </testsuite>
+  <testsuite name="Ticket validation / Scanner activity" id="97b4f87a-8255-4d68-8c26-f796defc9e31" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="lists this scanner instance's scans" time="0.007" classname="TicketValidationScannerActivity"/>
+  </testsuite>
+  <testsuite name="Reservations (continued) / Cancel confirmed reservation returns 409" id="6422fc5e-054f-4ca1-95ba-53bf74b78f49" timestamp="2026-12-07T16:26:55.850Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="returns 409" time="0.005" classname="ReservationsContinuedCancelConfirmedReservationReturns409"/>
+    <testcase name="error is RESERVATION_ALREADY_CONFIRMED" time="0.005" classname="ReservationsContinuedCancelConfirmedReservationReturns409"/>
+  </testsuite>
+  <testsuite name="Reservations (continued) / Reserve then cancel" id="b077a707-e794-4f06-bb58-714418e7414f" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="returns 201" time="0.009" classname="ReservationsContinuedReserveThenCancel"/>
+  </testsuite>
+  <testsuite name="Reservations (continued) / Cancel held reservation" id="deaa1481-b3b4-4403-8f52-e316d25864ba" timestamp="2026-12-07T16:26:55.850Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="returns 200" time="0.009" classname="ReservationsContinuedCancelHeldReservation"/>
+    <testcase name="reservation is cancelled" time="0.009" classname="ReservationsContinuedCancelHeldReservation"/>
+  </testsuite>
+  <testsuite name="Reservations (continued) / Overbooking returns 409" id="37ee3415-d278-4462-bdaf-a118b5692de3" timestamp="2026-12-07T16:26:55.850Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="returns 409" time="0.006" classname="ReservationsContinuedOverbookingReturns409"/>
+    <testcase name="error is INSUFFICIENT_AVAILABILITY" time="0.006" classname="ReservationsContinuedOverbookingReturns409"/>
+  </testsuite>
+  <testsuite name="Reservations (continued) / Unknown reservation returns 404" id="89ad77a2-ae02-4416-afad-97a500b2f958" timestamp="2026-12-07T16:26:55.850Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="returns 404" time="0.004" classname="ReservationsContinuedUnknownReservationReturns404"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,4 @@
+E2E run: 2026-12-07T18:30:57Z against https://ticketing-30511452582.us-east1.run.app, commit caf67b7
+Client E2E tests: PASSED
+Postman collection (Newman): PASSED
+Result: PASSED

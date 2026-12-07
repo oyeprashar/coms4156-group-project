@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan.
+
+  PMD rule set used as the project's second static analysis bug finder, alongside SpotBugs.
+  It keeps PMD's bug-finding categories (error-prone code, multithreading, and the
+  best-practice rules that catch real defects) and leaves out the pure style and design
+  categories, which Checkstyle already covers. Each exclusion below has a reason.
+-->
+<ruleset name="Ticketing bug rules"
+    xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+  <description>Bug-finding rules for the ticketing service.</description>
+
+  <rule ref="category/java/errorprone.xml">
+    <!-- Spring and JPA require field names that match getters; this is not a bug. -->
+    <exclude name="AvoidFieldNameMatchingMethodName"/>
+    <!-- Repeated JSON keys and error codes are clearer inline than as constants. -->
+    <exclude name="AvoidDuplicateLiterals"/>
+    <!-- Flags every literal "0"/"1" etc.; a style preference, not a bug. -->
+    <exclude name="AvoidLiteralsInIfCondition"/>
+  </rule>
+
+  <rule ref="category/java/multithreading.xml">
+    <!-- Spring beans are singletons managed by the container; volatile is not needed. -->
+    <exclude name="AvoidUsingVolatile"/>
+    <!-- Not a bug: flags any use of java.time/Thread-unsafe types in fields generally. -->
+    <exclude name="UseConcurrentHashMap"/>
+    <!-- The service has no hand-written threads; this rule flags Spring's own pattern. -->
+    <exclude name="DoNotUseThreads"/>
+  </rule>
+
+  <!-- Best-practice rules that point at real defects rather than style. -->
+  <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
+  <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
+  <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
+  <rule ref="category/java/bestpractices.xml/UnusedFormalParameter"/>
+  <rule ref="category/java/bestpractices.xml/UnusedAssignment"/>
+  <rule ref="category/java/bestpractices.xml/PreserveStackTrace"/>
+  <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+  <rule ref="category/java/bestpractices.xml/SimplifiableTestAssertion"/>
+  <rule ref="category/java/bestpractices.xml/UseCollectionIsEmpty"/>
+  <rule ref="category/java/bestpractices.xml/LiteralsFirstInComparisons"/>
+  <rule ref="category/java/bestpractices.xml/MissingOverride"/>
+  <rule ref="category/java/bestpractices.xml/NonExhaustiveSwitch"/>
+  <rule ref="category/java/bestpractices.xml/ImplicitFunctionalInterface"/>
+</ruleset>

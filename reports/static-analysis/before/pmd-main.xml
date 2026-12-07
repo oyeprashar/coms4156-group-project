@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.28.0" timestamp="2026-12-01T11:36:32.311">
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/InsufficientAvailabilityException.java">
+<violation beginline="4" endline="4" begincolumn="14" endcolumn="47" rule="MissingSerialVersionUID" ruleset="Error Prone" package="edu.columbia.coms4156.ticketing.service" class="InsufficientAvailabilityException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.28.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/ReservationCancellationException.java">
+<violation beginline="4" endline="4" begincolumn="14" endcolumn="46" rule="MissingSerialVersionUID" ruleset="Error Prone" package="edu.columbia.coms4156.ticketing.service" class="ReservationCancellationException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.28.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+</file>
+<file name="/Users/adiunni/Github/coms4156-group-project/src/main/java/edu/columbia/coms4156/ticketing/service/ReservationConfirmationException.java">
+<violation beginline="4" endline="4" begincolumn="14" endcolumn="46" rule="MissingSerialVersionUID" ruleset="Error Prone" package="edu.columbia.coms4156.ticketing.service" class="ReservationConfirmationException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.28.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+</file>
+</pmd>

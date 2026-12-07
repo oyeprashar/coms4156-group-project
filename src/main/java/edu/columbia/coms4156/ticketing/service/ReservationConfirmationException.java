@@ -3,6 +3,9 @@ package edu.columbia.coms4156.ticketing.service;
 /** Thrown when a reservation cannot be confirmed. */
 public class ReservationConfirmationException extends RuntimeException {
 
+  // Added for PMD MissingSerialVersionUID. AI Generated (Claude Code, Claude Opus 5.5).
+  private static final long serialVersionUID = 1L;
+
   private final ConfirmationError error;
   private final String reservationId;
 

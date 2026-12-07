@@ -73,6 +73,13 @@ public class ReservationService {
         .orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
 
+    // Tickets for an event that has already started are no longer on sale. Found by AI static
+    // analysis. AI Generated fix (Claude Code, Claude Opus 5.5).
+    OffsetDateTime startTime = event.getStartTime();
+    if (startTime != null && !startTime.isAfter(OffsetDateTime.now(ZoneOffset.UTC))) {
+      throw new EventAlreadyStartedException(event.getEventId());
+    }
+
     InventoryEntity inventory = inventoryRepository
         .findByEventIdForUpdate(request.eventId())
         .orElseThrow(() -> new IllegalArgumentException("Inventory not found"));
@@ -216,12 +223,18 @@ public class ReservationService {
       case CONFIRMED ->
         throw new ReservationCancellationException(
             CancellationError.RESERVATION_ALREADY_CONFIRMED, reservationId);
+      // EXPIRED and CANCELLED used to fall through to an IllegalStateException (HTTP 500).
+      // AI Generated fix (Claude Code, Claude Opus 5.5), found by AI static analysis.
+      case EXPIRED ->
+        throw new ReservationCancellationException(
+            CancellationError.RESERVATION_EXPIRED, reservationId);
+      case CANCELLED ->
+        throw new ReservationCancellationException(
+            CancellationError.RESERVATION_ALREADY_CANCELLED, reservationId);
       case HELD -> {
         // Only HELD proceeds below.
       }
-      default ->
-        throw new IllegalStateException(
-            "Cannot cancel reservation in state: " + reservation.getStatus());
+      default -> throw new IllegalStateException("Unknown status " + reservation.getStatus());
     }
 
     reservation.setStatus(ReservationStatus.CANCELLED);

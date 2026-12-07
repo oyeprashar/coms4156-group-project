@@ -1,0 +1,11 @@
+// AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan.
+//
+// Client programs for the ticketing service. This is a separate Gradle build from the service:
+// the clients share no code with it and talk to it only through its HTTP API, so they work with
+// any server that implements the documented endpoints. Build with the service's wrapper:
+//   ./gradlew -p clients build
+rootProject.name = 'ticketing-clients'
+
+include 'storefront'      // Client 1: box office / storefront (search, hold, pay, confirm, cancel)
+include 'gate-scanner'    // Client 2: venue entrance scanner (validate and redeem tickets)
+include 'e2e'             // End-to-end tests that drive both clients against a running service

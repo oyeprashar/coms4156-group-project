@@ -188,6 +188,39 @@ class ReservationServiceTest {
     verifyNoInteractions(inventoryRepository, reservationRepository);
   }
 
+  /**
+   * Verifies that tickets cannot be reserved for an event that has already started. Regression
+   * test for a bug found by AI static analysis. AI Generated (Claude Code, Claude Opus 5.5).
+   */
+  @Test
+  void reserveTicketsRejectsEventThatAlreadyStarted() {
+    EventEntity started = new EventEntity(
+        "evt_past", "Old Show", "concert", OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(1),
+        BigDecimal.ONE, BigDecimal.TEN, "USD", event.getVenue());
+    when(eventRepository.findById("evt_past")).thenReturn(Optional.of(started));
+
+    EventAlreadyStartedException exception = assertThrows(
+        EventAlreadyStartedException.class,
+        () -> reservationService.reserveTickets(new ReservationRequest("evt_past", 1, "c")));
+
+    assertEquals("evt_past", exception.getEventId());
+    verifyNoInteractions(inventoryRepository, reservationRepository);
+  }
+
+  /** Verifies that an event starting in the future can be reserved (boundary partner). */
+  @Test
+  void reserveTicketsAcceptsEventStartingSoon() {
+    EventEntity soon = new EventEntity(
+        "evt_001", "Soon", "concert", OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(1),
+        BigDecimal.ONE, BigDecimal.TEN, "USD", event.getVenue());
+    when(eventRepository.findById("evt_001")).thenReturn(Optional.of(soon));
+    when(inventoryRepository.findByEventIdForUpdate("evt_001")).thenReturn(Optional.of(inventory));
+    when(inventory.getAvailableTickets()).thenReturn(1);
+
+    assertEquals(0, reservationService.reserveTickets(
+        new ReservationRequest("evt_001", 1, "c")).remainingTickets());
+  }
+
   /** Verifies that missing inventory is rejected. */
   @Test
   void reserveTicketsRejectsMissingInventory() {

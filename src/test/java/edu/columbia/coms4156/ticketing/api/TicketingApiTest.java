@@ -10,10 +10,7 @@ import edu.columbia.coms4156.ticketing.entity.InventoryEntity;
 import edu.columbia.coms4156.ticketing.entity.ReservationEntity;
 import edu.columbia.coms4156.ticketing.entity.ReservationStatus;
 import edu.columbia.coms4156.ticketing.entity.VenueEntity;
-import edu.columbia.coms4156.ticketing.repository.EventRepository;
-import edu.columbia.coms4156.ticketing.repository.InventoryRepository;
-import edu.columbia.coms4156.ticketing.repository.ReservationRepository;
-import edu.columbia.coms4156.ticketing.repository.TicketRepository;
+import edu.columbia.coms4156.ticketing.support.TestDatabase;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
@@ -41,10 +38,6 @@ class TicketingApiTest {
   @LocalServerPort private int port;
   private RequestSpecification api;
 
-  @Autowired private EventRepository eventRepository;
-  @Autowired private InventoryRepository inventoryRepository;
-  @Autowired private ReservationRepository reservationRepository;
-  @Autowired private TicketRepository ticketRepository;
   @Autowired private EntityManager entityManager;
   @Autowired private TransactionTemplate transactionTemplate;
 
@@ -54,12 +47,8 @@ class TicketingApiTest {
 
     transactionTemplate.executeWithoutResult(
         status -> {
-          ticketRepository.deleteAll();
-          reservationRepository.deleteAll();
-          inventoryRepository.deleteAll();
-          eventRepository.deleteAll();
-          entityManager.flush();
-          entityManager.createQuery("delete from VenueEntity").executeUpdate();
+          // Shared cleanup that also clears the gate and scan tables added for Operation 4.
+          TestDatabase.clear(entityManager);
 
           VenueEntity venue = new VenueEntity("venue_api", "United Center", "Chicago");
           entityManager.persist(venue);

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ScanMode.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.service</a> &gt; <span class="el_source">ScanMode.java</span></div><h1>ScanMode.java</h1><pre class="source lang-java linenums">/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan. */
+
+package edu.columbia.coms4156.ticketing.service;
+
+import java.util.Locale;
+
+/** How a ticket validation request should treat a valid ticket. */
+<span class="fc" id="L8">public enum ScanMode {</span>
+  /** Checks a ticket without using it, for example at a box office help desk. */
+<span class="fc" id="L10">  VERIFY,</span>
+  /** Checks a ticket and marks it used, as an entrance turnstile does. */
+<span class="fc" id="L12">  REDEEM;</span>
+
+  /**
+   * Parses a mode sent by a client, ignoring case and surrounding spaces.
+   *
+   * @param value mode text from the request body
+   * @return the matching mode
+   * @throws IllegalArgumentException if the value is missing or is not VERIFY or REDEEM
+   */
+  public static ScanMode parse(String value) {
+<span class="fc bfc" id="L22" title="All 4 branches covered.">    if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L23">      throw new IllegalArgumentException(&quot;mode is required and must be VERIFY or REDEEM&quot;);</span>
+    }
+<span class="fc" id="L25">    String normalized = value.trim().toUpperCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">    for (ScanMode mode : values()) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">      if (mode.name().equals(normalized)) {</span>
+<span class="fc" id="L28">        return mode;</span>
+      }
+    }
+<span class="fc" id="L31">    throw new IllegalArgumentException(&quot;mode must be VERIFY or REDEEM, but was: &quot; + value.trim());</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
