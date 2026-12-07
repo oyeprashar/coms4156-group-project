@@ -1,14 +1,14 @@
 Ticketing service test summary
-Generated: 2026-12-01T20:08:10Z
-Commit:    9ce8628
+Generated: 2026-12-07T16:32:06Z
+Commit:    caf67b7
 
 Gradle checks (unit, class, integration, API tests, coverage, Checkstyle, SpotBugs, PMD): PASSED
-  JUnit results:   305 tests, 0 failures, 0 errors
-  Line coverage:   648/662 (97.9%)
+  JUnit results:   306 tests, 0 failures, 0 errors
+  Line coverage:   658/671 (98.1%)
   Branch coverage: 205/216 (94.9%)
 Postman collection (live service + PostgreSQL): PASSED
   Newman results:  24 tests, 0 failures, 0 errors
-  Client E2E:      12 tests, 0 failures, 0 errors
+  Client E2E:      15 tests, 0 failures, 0 errors
 
 Reports:
   reports/tests/index.html        JUnit and REST Assured results

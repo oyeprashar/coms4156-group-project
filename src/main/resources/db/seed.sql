@@ -1,12 +1,13 @@
 -- Sample data for the ticketing service (PostgreSQL).
 --
 -- Safe to run any number of times. Event start times are relative to now() and are refreshed on
--- every run, so the data never goes stale: upcoming events stay upcoming, and evt_gate_demo
--- always starts two hours after the seed runs, which is inside the ticket validation entry
--- window. Load it with SEED_DATABASE=always (the service runs it on startup) or with psql.
+-- every run: upcoming events stay upcoming, and evt_gate_demo starts two hours after the seed
+-- runs, which is inside the ticket validation entry window. Load it with SEED_DATABASE=always:
+-- the service then runs it on startup and again every hour (SeedDataRefresher), so the data
+-- never goes stale on a long-running cloud instance. It can also be run with psql.
 --
--- Relative times, gates, and evt_gate_demo: AI Generated (Claude Code, Claude Opus 5.5),
--- reviewed by Aditya Unnikrishnan.
+-- Relative times, gates, evt_gate_demo, and its restock: AI Generated (Claude Code,
+-- Claude Opus 5.5), reviewed by Aditya Unnikrishnan.
 
 -- Seed venues
 INSERT INTO venues (venue_id, name, city) VALUES
@@ -87,6 +88,14 @@ INSERT INTO inventory (
       ('evt_009', 700, 550),
       ('evt_010', 900, 650)
     ON CONFLICT (event_id) DO NOTHING;
+
+-- Restock the demo event when fewer than 100 tickets are left, so repeated demos and cloud E2E
+-- runs never sell it out. Tickets already sold stay sold: total_tickets grows by the number of
+-- seats added, so total_tickets - available_tickets is still the number sold.
+UPDATE inventory
+   SET total_tickets = total_tickets + (500 - available_tickets),
+       available_tickets = 500
+ WHERE event_id = 'evt_gate_demo' AND available_tickets < 100;
 
 -- Sample held reservation for trying reservation confirmation without first calling the
 -- reservation API

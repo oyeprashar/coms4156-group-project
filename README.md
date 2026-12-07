@@ -67,8 +67,9 @@ curl "http://localhost:8080/v1/events?city=New%20York"
 `SEED_DATABASE=always` loads [`db/seed.sql`](src/main/resources/db/seed.sql) on startup: 3
 venues, 5 entrance gates, 11 events with start times relative to now (including
 `evt_gate_demo`, which starts two hours after seeding so its tickets can be scanned), inventory,
-and a sample held reservation `res_demo_001` (customer `cust_001`). The seed is idempotent. You
-can also load it by hand:
+and a sample held reservation `res_demo_001` (customer `cust_001`). The seed is idempotent, and
+the service re-runs it every hour (`SEED_REFRESH_INTERVAL`, default `PT1H`) so the demo event
+stays upcoming and in stock. You can also load it by hand:
 `docker compose exec -T postgres psql -U ticketing -d ticketing < src/main/resources/db/seed.sql`.
 
 Notes:
@@ -76,6 +77,9 @@ Notes:
 - On Windows PowerShell, use `.\gradlew.bat`. If macOS/Linux reports `Permission denied`, run
   `chmod +x gradlew`.
 - If port 8080 is busy: `PORT=8081 ./gradlew bootRun`.
+- The client programs call the deployed cloud service by default. To use your local service,
+  pass `--base-url http://localhost:8080` or `export TICKETING_BASE_URL=http://localhost:8080`
+  (see [clients/README.md](clients/README.md)).
 - If Gradle uses the wrong JDK, set `JAVA_HOME` to your JDK's directory and put
   `$JAVA_HOME/bin` first on `PATH`.
 - Build an executable JAR with `./gradlew bootJar` and run it with
@@ -102,14 +106,25 @@ when building on JDK 26. CI builds and tests on both Java 17 and 26.
 
 The service is deployed to **Google Cloud Run** with **Cloud SQL for PostgreSQL**:
 
-- **Service URL:** `TODO: paste the Cloud Run URL here after deploying`
+- **Service URL:** **<https://ticketing-30511452582.us-east1.run.app>** (public; try
+  [`/v1/events?city=New York`](https://ticketing-30511452582.us-east1.run.app/v1/events?city=New%20York)). Both client programs call this
+  URL by default.
 - Container: [`Dockerfile`](Dockerfile). Configuration comes only from environment variables
   ([`application.properties`](src/main/resources/application.properties)). The database
   password is stored in Secret Manager; there are no secrets in the repository.
 - Step-by-step instructions (create the database, store the secret, deploy, verify, give the
   mentor access): **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
-Check a deployment with `curl "$URL/v1/events"` and `bash scripts/run-e2e.sh --base-url "$URL"`.
+- The seed data (`SEED_DATABASE=always`) is re-run every hour by `SeedDataRefresher`, so the
+  demo event `evt_gate_demo` always starts within two hours and can be bought and scanned,
+  however long the instance has been running.
+
+**Tests against the deployed service.** `bash scripts/run-e2e.sh --cloud` runs the client E2E
+suite (E2E-01 to E2E-15, including separate storefront and scanner processes running at once)
+and the Postman collection against the Cloud Run URL, and writes
+[reports/e2e-cloud/](reports/e2e-cloud/summary.txt). The CI workflow
+[`cloud-e2e.yml`](.github/workflows/cloud-e2e.yml) does the same on every push to `main`, daily,
+and on demand.
 
 ## API documentation
 
@@ -533,11 +548,11 @@ on different machines:
 | Unit (Mockito test doubles) | `src/test/.../service`, `config`, `entity` | 173 (with class tests) |
 | Class tests | `TicketValidationScenarioUnitTest`, `TicketEntityTest`, filter class tests | included above |
 | Internal integration (H2) | `src/test/.../integration`, `TicketValidationScenarioIntegrationTest`, `ReservationControllerIntegrationTest` | 46 |
-| External integration (PostgreSQL via Testcontainers) | `integration/PostgresIntegrationTest` | 5 |
+| External integration (PostgreSQL via Testcontainers) | `integration/PostgresIntegrationTest` | 6 |
 | API (REST Assured, real HTTP) | `src/test/.../api` | 81 |
-| Postman/Newman (live service + PostgreSQL) | `postman/` | 18 requests, 24 assertions |
-| Client unit tests | `clients/*/src/test` | 33 |
-| Client/service end-to-end | `clients/e2e`, checklist in [docs/E2E_CHECKLIST.md](docs/E2E_CHECKLIST.md) | 12 |
+| Postman/Newman (local service, and the deployed service) | `postman/` | 18 requests, 24 assertions |
+| Client unit tests | `clients/*/src/test` | 55 |
+| Client/service end-to-end (local, and the deployed service) | `clients/e2e`, checklist in [docs/E2E_CHECKLIST.md](docs/E2E_CHECKLIST.md) | 15 |
 
 - **Equivalence partitions and boundaries** for every unit and endpoint, with the mapping from
   partitions to tests, the test grouping and shared fixtures, test reuse (one scenario suite run
@@ -546,7 +561,7 @@ on different machines:
 - **End-to-end tests** (automated, plus a manual checklist with exact inputs and expected
   outputs): **[docs/E2E_CHECKLIST.md](docs/E2E_CHECKLIST.md)**.
 - **Coverage:** the build fails below 80% line or **80% branch** coverage. Current: **94.9%
-  branch**, 97.9% line. Reports: [reports/coverage/index.html](reports/coverage/index.html),
+  branch**, 98.1% line. Reports: [reports/coverage/index.html](reports/coverage/index.html),
   [reports/summary.txt](reports/summary.txt).
 
 ### Running tests
@@ -556,8 +571,10 @@ on different machines:
 | `./gradlew test` | All service unit, class, integration, and API tests, plus the JaCoCo report |
 | `./gradlew check` | `test` plus coverage minimums, Checkstyle, SpotBugs, and PMD |
 | `./gradlew -p clients build` | Both clients and their unit tests |
-| `bash scripts/run-e2e.sh` | Starts PostgreSQL and the service, runs the client E2E suite, writes `reports/e2e/` |
-| `bash scripts/run-e2e.sh --base-url URL` | The E2E suite against a running (e.g. cloud) service |
+| `bash scripts/run-e2e.sh --cloud` | Client E2E suite and Postman collection against the **deployed Cloud Run service**, writes `reports/e2e-cloud/` |
+| `./gradlew -p clients :e2e:cloudTest` | Only the client E2E suite, against the deployed service |
+| `bash scripts/run-e2e.sh` | Starts PostgreSQL and the service locally, runs the same tests, writes `reports/e2e/` |
+| `bash scripts/run-e2e.sh --base-url URL` | The same tests against any other running service |
 | `bash scripts/run-all-tests.sh` | Everything: `clean check`, then the live stage (Newman and client E2E against PostgreSQL), then copies all reports to `reports/` and writes `reports/summary.txt` |
 | `bash scripts/run-all-tests.sh --skip-live` | Only the Gradle stage (no Docker or Node.js needed) |
 
@@ -567,8 +584,9 @@ Desktop, enable "Allow the default Docker socket to be used" or export
 `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. The live stage also needs Node.js
 (for `npx newman`).
 
-Manual API testing: import `postman/ticketing.postman_collection.json` into Postman, set
-`baseUrl`, and use **Run collection**. Requests run in order, and later requests reuse the
+Manual API testing: import `postman/ticketing.postman_collection.json` into Postman, plus
+`postman/cloud.postman_environment.json` (the deployed service) or
+`postman/local.postman_environment.json`, select the environment, and use **Run collection**. Requests run in order, and later requests reuse the
 reservation and ticket IDs saved by earlier ones.
 
 ## Static analysis and style checking
@@ -600,6 +618,7 @@ and manually (Actions tab > Run workflow):
 | `checks` (Java 17 and 26) | `./gradlew --continue check`: unit, class, integration (including PostgreSQL via Testcontainers), and API tests; JaCoCo line and branch minimums; Checkstyle; SpotBugs; PMD |
 | `clients` | `./gradlew -p clients build`: both clients and their unit tests |
 | `e2e` | Starts PostgreSQL (service container) and the service with seed data, then runs the Postman collection with Newman and the client E2E suite |
+| `cloud-e2e` (separate workflow, [`cloud-e2e.yml`](.github/workflows/cloud-e2e.yml)) | The same Newman collection and client E2E suite against the **deployed Cloud Run service**; runs on pushes to `main`, daily, and on demand (not on feature branches, so they never write to the cloud database) |
 
 Each job uploads its reports as artifacts, downloadable from the run's summary page. Reports
 from CI runs, including the run for the tagged release, are committed under
@@ -629,12 +648,14 @@ To build and test exactly as CI does: `./gradlew --no-daemon --continue check` a
 ├── build.gradle, settings.gradle, gradlew*      # Service build (Gradle wrapper)
 ├── Dockerfile, .dockerignore                   # Cloud Run container
 ├── compose.yaml                                # Local PostgreSQL 17 (port 5433)
-├── .github/workflows/ci.yml                    # CI: checks, clients, e2e
+├── .github/workflows/ci.yml                    # CI: checks, clients, e2e (local service)
+├── .github/workflows/cloud-e2e.yml             # CI: E2E against the deployed Cloud Run service
 ├── config/checkstyle/checkstyle.xml            # Google Java Style rules
 ├── config/pmd/bug-rules.xml                    # PMD bug-finding rules
 ├── config/spotbugs/exclude.xml                 # SpotBugs exclusions (each justified)
 ├── config/formatter/eclipse-java-google-style.xml
 ├── postman/ticketing.postman_collection.json   # Postman/Newman API tests
+├── postman/{cloud,local}.postman_environment.json  # baseUrl for the deployed / local service
 ├── scripts/run-all-tests.sh, run-e2e.sh        # Master test script, E2E runner
 ├── docs/                                       # TESTING, E2E_CHECKLIST, STATIC_ANALYSIS, DEPLOYMENT
 ├── reports/                                    # Committed test, coverage, style, analysis, E2E, CI reports
@@ -642,7 +663,7 @@ To build and test exactly as CI does: `./gradlew --no-daemon --continue check` a
 └── src/
     ├── main/java/edu/columbia/coms4156/ticketing/
     │   ├── TicketingApplication.java
-    │   ├── config/        # Clock bean, X-Client-Id filter, hold-expiry scheduler
+    │   ├── config/        # Clock bean, X-Client-Id filter, hold-expiry and seed-refresh jobs
     │   ├── controller/    # HTTP routes and error mapping
     │   ├── service/       # Business logic, domain errors, admission window
     │   ├── entity/        # JPA entities (venues, gates, events, inventory, reservations, tickets, scans)
@@ -660,14 +681,16 @@ To build and test exactly as CI does: `./gradlew --no-daemon --continue check` a
 | Configuration file | Configures |
 | --- | --- |
 | `build.gradle` | Dependencies, Java 17 release, Mockito agent, JaCoCo line/branch minimums, Checkstyle, SpotBugs, PMD |
-| `src/main/resources/application.properties` | Database (env vars), seeding, entry window, hold sweep interval, log format |
+| `src/main/resources/application.properties` | Database (env vars), seeding and seed refresh interval, entry window, hold sweep interval, log format |
 | `src/test/resources/application.properties` | In-memory H2 for tests; background job off |
 | `config/checkstyle/checkstyle.xml`, `config/pmd/bug-rules.xml`, `config/spotbugs/exclude.xml` | Style and bug-finder rules |
 | `compose.yaml` | Local PostgreSQL |
 | `Dockerfile` | Container image |
-| `.github/workflows/ci.yml` | CI jobs |
+| `.github/workflows/ci.yml`, `.github/workflows/cloud-e2e.yml` | CI jobs (local service); E2E against the deployed service |
 | `postman/ticketing.postman_collection.json` | Postman requests, assertions, variables |
+| `postman/cloud.postman_environment.json`, `postman/local.postman_environment.json` | `baseUrl` for the deployed and the local service |
 | `clients/settings.gradle`, `clients/build.gradle` | Client build |
+| `clients/e2e/build.gradle` | E2E target: `test` (URL given with `-Pe2e.baseUrl`) and `cloudTest` (the Cloud Run URL) |
 | `.editorconfig`, `.vscode/settings.json` | Editor formatting |
 
 ## Third-party code
@@ -720,7 +743,7 @@ were written by team members, possibly with AI help as described below.
    **Second iteration: Claude Code (VS Code extension), model Claude Opus 5.5**
    (`claude-opus-5-5`), through Aditya's own Anthropic account.
    Session `2bcb87cf-c128-43fb-98c4-a6b739b58f3a`.
-   Total tokens: `TODO(Aditya): fill in from /cost or the Anthropic usage page`.
+   Total tokens: `184.0k / 1.0M tokens (18%)`.
 
    Prompt (summary): "Implement Operation 4 (ticket validation) from our proposal according to
    the second-iteration rubric; add the separate, non-frontend clients described in Part 3 so
@@ -740,6 +763,14 @@ were written by team members, possibly with AI help as described below.
      runner script, and the checklist.
    - Wrote the Dockerfile, deployment guide, and CI jobs, and rewrote this README.
    - Made the seed data relative to the current time.
+   - After deployment: diagnosed the Cloud Run startup failure from the logs (a placeholder left
+     in `DB_URL`) and rewrote the deployment guide to prevent it. Prompt (summary): "Now that
+     the URL is deployed on GCP, I need new tests with the service URLs and the clients should
+     call this service instead of localhost." Claude made the clients default to the Cloud Run
+     URL, added the `cloudTest` task, `run-e2e.sh --cloud`, Postman environments, the
+     `cloud-e2e.yml` workflow, E2E-13 to E2E-15 (`MultiProcessClientE2eTest`), and
+     `SeedDataRefresher` (with its PostgreSQL test), which fixes demo data going stale on a
+     long-running cloud instance.
 
 - **Jun Hong:** Claude Sonnet 5.5 for code generation and documentation assistance.
 

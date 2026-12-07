@@ -19,7 +19,7 @@ to `src/test/java/edu/columbia/coms4156/ticketing/`.
 | Internal integration | `service/TicketValidationScenarioIntegrationTest`, `integration/*IntegrationTest` (except Postgres), `controller/ReservationControllerIntegrationTest` | Real Spring context, real repositories, H2 database |
 | External integration | `integration/PostgresIntegrationTest` | Real PostgreSQL 17 (Testcontainers) and the real `db/seed.sql` file |
 | API | `api/TicketingApiTest`, `api/ApiPartitionsTest`, `api/TicketValidationApiTest` | Service on a random port; real HTTP with REST Assured; shared base class `api/ApiTestSupport` |
-| End-to-end (clients) | `clients/e2e/.../ClientServiceE2eTest` | Real client programs against a running service; see [E2E_CHECKLIST.md](E2E_CHECKLIST.md) |
+| End-to-end (clients) | `clients/e2e/.../ClientServiceE2eTest`, `MultiProcessClientE2eTest` | Real client programs (in the test JVM, and as separate processes) against the **deployed Cloud Run service** (`:e2e:cloudTest`, `run-e2e.sh --cloud`) or a local one; see [E2E_CHECKLIST.md](E2E_CHECKLIST.md) |
 
 Shared fixtures used across test classes (in `support/`):
 
@@ -56,7 +56,7 @@ check from these suites on PostgreSQL instead of H2.
 | `HoldExpiryIntegrationTest` | `HoldExpiryService` + `ReservationService` (confirm/cancel) sharing the reservations and inventory tables |
 | `HoldExpirySchedulerIntegrationTest` | Spring's task scheduler + `HoldExpiryScheduler` + `HoldExpiryService` (own H2 database) |
 | `ReservationControllerIntegrationTest` | `ReservationController` + `ReservationService` + repositories + H2 (confirm endpoint) |
-| `PostgresIntegrationTest` (external) | PostgreSQL 17 (Testcontainers): Hibernate schema, `db/seed.sql`, case-insensitive search and `LIKE` escaping, `FOR UPDATE` locks, `timestamptz` comparisons |
+| `PostgresIntegrationTest` (external) | PostgreSQL 17 (Testcontainers): Hibernate schema, `db/seed.sql` (at startup and re-run by `SeedDataRefresher`), case-insensitive search and `LIKE` escaping, `FOR UPDATE` locks, `timestamptz` comparisons |
 
 `PostgresIntegrationTest` is skipped when Docker is not available. GitHub Actions runners have
 Docker, so it always runs in CI. On macOS with Docker Desktop, either enable "Allow the default
@@ -153,6 +153,17 @@ Input partitions: `service/TicketValidationServiceTest` (mocks). Decision partit
 | Second run releases nothing more | `HoldExpiryIntegrationTest.runningAgainReleasesNothingMore` |
 | Scheduler delegates each run | `HoldExpirySchedulerTest.eachRunExpiresHolds` |
 
+### `SeedDataRefresher.refresh()` (re-runs `db/seed.sql`): `PostgresIntegrationTest`
+
+The seed is PostgreSQL SQL, so this is tested against PostgreSQL rather than with mocks.
+
+| ID | Partition | Boundary / example | Expected | Test |
+| --- | --- | --- | --- | --- |
+| U-SEED-1 | Demo event already started | start = now − 20h | moved to now + 2h | `seedRefreshKeepsDemoEventUpcomingAndInStock` |
+| U-SEED-2 | Demo stock at the threshold | 100 left (at) | unchanged (100 of 500) | `seedRefreshKeepsDemoEventUpcomingAndInStock` |
+| U-SEED-3 | Demo stock below the threshold | 99 left (below) | restocked to 500; total 500 → 901, so 401 sold stay sold | `seedRefreshKeepsDemoEventUpcomingAndInStock` |
+| U-SEED-4 | Existing data | reservations present | none removed | `seedRefreshKeepsDemoEventUpcomingAndInStock` |
+
 ### Operations 1, 2, 3, 5 (units written in the first iteration)
 
 | Unit | Partitions | Tests |
@@ -233,6 +244,6 @@ Bugs found by static analysis in the first-iteration code are listed in
 ## 5. Coverage
 
 `./gradlew check` fails if line **or branch** coverage drops below 80%. At the time of writing,
-the full suite has 305 service tests (none skipped when Docker is available) with **94.9% branch coverage** (205/216) and 97.9% line
-coverage (648/662). See [reports/coverage/index.html](../reports/coverage/index.html) and
+the full suite has 306 service tests (none skipped when Docker is available) with **94.9% branch
+coverage** (205/216) and 98.1% line coverage (658/671). See [reports/coverage/index.html](../reports/coverage/index.html) and
 [reports/summary.txt](../reports/summary.txt).

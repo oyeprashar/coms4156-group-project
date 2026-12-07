@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<BugCollection version="4.10.5" sequence="0" timestamp="1796155678759" analysisTimestamp="1796155678759" release="">
+<BugCollection version="4.10.5" sequence="0" timestamp="1796661107769" analysisTimestamp="1796661107769" release="">
   <Project projectName="ticketing (spotbugsTest)">
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/config/HoldExpirySchedulerTest.class</Jar>
     <Jar>/Users/adiunni/Github/coms4156-group-project/build/classes/java/test/edu/columbia/coms4156/ticketing/config/ClientIdentificationFilterTest.class</Jar>
@@ -170,7 +170,7 @@
     <SrcDir>/Users/adiunni/Github/coms4156-group-project/src/test/java</SrcDir>
   </Project>
   <Errors errors="0" missingClasses="0"></Errors>
-  <FindBugsSummary timestamp="Tue, 1 Dec 2026 15:07:58 -0500" total_classes="0" referenced_classes="0" total_bugs="0" total_size="0" num_packages="0" java_version="26.0.1" vm_version="26.0.1" cpu_seconds="10.03" clock_seconds="2.43" peak_mbytes="423.14" alloc_mbytes="6144.00" gc_seconds="0.03">
+  <FindBugsSummary timestamp="Mon, 7 Dec 2026 11:31:47 -0500" total_classes="0" referenced_classes="0" total_bugs="0" total_size="0" num_packages="0" java_version="26.0.1" vm_version="26.0.1" cpu_seconds="9.77" clock_seconds="2.34" peak_mbytes="468.67" alloc_mbytes="6144.00" gc_seconds="0.04">
     <FindBugsProfile></FindBugsProfile>
   </FindBugsSummary>
   <ClassFeatures></ClassFeatures>

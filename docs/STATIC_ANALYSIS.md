@@ -71,6 +71,7 @@ by `scripts/run-all-tests.sh`, and uploaded by every CI run.
 | SpotBugs `CT_CONSTRUCTOR_THROW` | `AdmissionPolicy` constructor throws on invalid durations, leaving a partly built object open to finalizer attacks. | Class made `final`. |
 | PMD `PreserveStackTrace` | `TicketValidationService` wrapped a `DataIntegrityViolationException` in `ScanConflictException` without its cause. | Added a constructor that keeps the cause. |
 | SpotBugs `EI_EXPOSE_REP` (tests) | Test double `InMemoryValidationStores.scans()` returned its internal map. | Returns an unmodifiable view. |
+| SpotBugs `EI_EXPOSE_REP2` | `SeedDataRefresher` stores the injected `DataSource`. False positive: the connection pool is a shared Spring bean by design and cannot be copied. | Narrow exclusion for this class and pattern only, with the reason, in `config/spotbugs/exclude.xml`. |
 
 ## How to rerun
 

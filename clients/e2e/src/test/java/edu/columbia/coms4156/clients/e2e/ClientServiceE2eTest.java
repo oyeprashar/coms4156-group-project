@@ -5,7 +5,6 @@ package edu.columbia.coms4156.clients.e2e;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import edu.columbia.coms4156.clients.gatescanner.GateScannerApp;
 import edu.columbia.coms4156.clients.storefront.StorefrontApp;
@@ -34,15 +33,16 @@ import org.junit.jupiter.api.io.TempDir;
  * with {@code db/seed.sql}. Each test matches a row of the manual checklist in
  * docs/E2E_CHECKLIST.md (E2E-01 to E2E-12), which lists the same inputs and expected outcomes.
  *
- * <p>Set the service URL with {@code -Pe2e.baseUrl=...} or {@code TICKETING_BASE_URL}; without
- * it, these tests are skipped. Every run uses fresh customer, scanner, and data directory IDs, so
+ * <p>Run against the deployed service with {@code ./gradlew -p clients :e2e:cloudTest}, or set
+ * any service URL with {@code -Pe2e.baseUrl=...} or {@code TICKETING_BASE_URL}; without one,
+ * {@code :e2e:test} skips these tests. Every run uses fresh customer, scanner, and data directory IDs, so
  * the suite can be re-run against the same database.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ClientServiceE2eTest {
 
   /** Seeded event starting two hours after seeding, so its tickets can be redeemed now. */
-  private static final String GATE_EVENT = "evt_gate_demo";
+  private static final String GATE_EVENT = E2eTarget.GATE_EVENT;
   private static final String GATE = "gate-msg-north";
   private static final String OTHER_VENUE_GATE = "gate-uc-east";
   private static final String CARD = "4242424242424242";
@@ -57,8 +57,7 @@ class ClientServiceE2eTest {
 
   @BeforeEach
   void setUp() {
-    baseUrl = System.getProperty("e2e.baseUrl", "");
-    assumeFalse(baseUrl.isBlank(), "Set -Pe2e.baseUrl or TICKETING_BASE_URL to run E2E tests");
+    baseUrl = E2eTarget.readyBaseUrl();
     run = UUID.randomUUID().toString().substring(0, 8);
   }
 

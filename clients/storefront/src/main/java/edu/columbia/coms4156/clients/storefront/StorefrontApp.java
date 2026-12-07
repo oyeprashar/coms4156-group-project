@@ -27,11 +27,34 @@ import java.util.Map;
  *   export   --order ID --file PATH     (writes ticket IDs, one per line, for a gate scanner)
  * </pre>
  *
- * <p>The base URL defaults to {@code TICKETING_BASE_URL}, then {@code http://localhost:8080}.
+ * <p>The base URL is {@code --base-url}, else {@code TICKETING_BASE_URL}, else the deployed
+ * cloud service ({@link #DEFAULT_BASE_URL}).
  */
 public final class StorefrontApp {
 
+  /** The deployed ticketing service on Google Cloud Run, used when no URL is given. */
+  public static final String DEFAULT_BASE_URL = "https://ticketing-30511452582.us-east1.run.app";
+
   private StorefrontApp() {}
+
+  /**
+   * Picks the service URL: the {@code --base-url} option, else the {@code TICKETING_BASE_URL}
+   * environment variable, else {@link #DEFAULT_BASE_URL} (the cloud deployment). Pass
+   * {@code --base-url http://localhost:8080} to use a service running on this machine.
+   *
+   * @param option value of {@code --base-url}, or {@code null}
+   * @param environment value of {@code TICKETING_BASE_URL}, or {@code null}
+   * @return the URL to call
+   */
+  static String resolveBaseUrl(String option, String environment) {
+    if (option != null && !option.isBlank()) {
+      return option.trim();
+    }
+    if (environment != null && !environment.isBlank()) {
+      return environment.trim();
+    }
+    return DEFAULT_BASE_URL;
+  }
 
   /**
    * Runs the program and exits with its status code.
@@ -72,10 +95,7 @@ public final class StorefrontApp {
       return 2;
     }
 
-    String envUrl = System.getenv("TICKETING_BASE_URL");
-    String baseUrl =
-        options.getOrDefault(
-            "base-url", envUrl == null || envUrl.isBlank() ? "http://localhost:8080" : envUrl);
+    String baseUrl = resolveBaseUrl(options.get("base-url"), System.getenv("TICKETING_BASE_URL"));
     Path dataDir =
         Path.of(
             options.getOrDefault(

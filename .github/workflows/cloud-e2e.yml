@@ -1,0 +1,73 @@
+name: Cloud end-to-end tests
+
+# Runs the end-to-end tests against the DEPLOYED service on Google Cloud Run (not a copy started
+# in CI): the Postman collection with Newman, and the client E2E suite (E2E-01 to E2E-15), which
+# drives both client programs, including separate client processes running at the same time.
+#
+# It runs on pushes to main (after a merge, to check the deployment still works with the
+# clients on main), once a day, and on demand (Actions > Cloud end-to-end tests > Run workflow).
+# Feature branches are not tested against the cloud, so they never write to its database.
+# Set the repository variable TICKETING_CLOUD_URL to test a different deployment.
+#
+# AI Generated (Claude Code, Claude Opus 5.5), reviewed by Aditya Unnikrishnan.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-e2e
+  cancel-in-progress: false
+
+env:
+  CLOUD_URL: ${{ vars.TICKETING_CLOUD_URL || 'https://ticketing-30511452582.us-east1.run.app' }}
+
+jobs:
+  cloud-e2e:
+    name: E2E against Cloud Run
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Service is reachable
+        run: curl --fail --silent --show-error --max-time 60 "$CLOUD_URL/v1/events?pageSize=1"
+
+      - name: Postman collection (Newman) against the cloud
+        run: >-
+          npx --yes newman@6 run postman/ticketing.postman_collection.json
+          --env-var "baseUrl=$CLOUD_URL"
+          --reporters cli,junit --reporter-junit-export cloud-e2e-reports/newman-results.xml
+
+      - name: Client end-to-end tests against the cloud
+        if: always()
+        run: >-
+          ./gradlew --no-daemon --console=plain -p clients :e2e:cloudTest
+          "-Pe2e.baseUrl=$CLOUD_URL"
+
+      - name: Collect reports
+        if: always()
+        run: |
+          mkdir -p cloud-e2e-reports
+          cp -R clients/e2e/build/reports/tests/cloudTest cloud-e2e-reports/html 2>/dev/null || true
+          cp clients/e2e/build/test-results/cloudTest/*.xml cloud-e2e-reports/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cloud-e2e-reports
+          path: cloud-e2e-reports/
+          if-no-files-found: ignore

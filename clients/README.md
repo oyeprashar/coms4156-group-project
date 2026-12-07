@@ -40,13 +40,20 @@ The runnable scripts are created at:
 
 ## Connect to the service
 
-Every command takes `--base-url URL`. Without it, the clients use the `TICKETING_BASE_URL`
-environment variable, then `http://localhost:8080`.
+By default both clients call the **deployed service on Google Cloud Run**:
+`https://ticketing-30511452582.us-east1.run.app`. Nothing needs to be set up to use it.
+
+To use another service, pass `--base-url URL` to any command, or set the `TICKETING_BASE_URL`
+environment variable. The order is: `--base-url`, then `TICKETING_BASE_URL`, then the cloud URL.
 
 ```sh
-export TICKETING_BASE_URL=https://YOUR-CLOUD-RUN-URL      # the deployed service
-# or run the service locally: see the main README (docker compose + ./gradlew bootRun)
+# A service running on this machine (see the main README: docker compose + ./gradlew bootRun)
+export TICKETING_BASE_URL=http://localhost:8080
+# Back to the cloud service
+unset TICKETING_BASE_URL
 ```
+
+Each run prints the URL it uses (the gate scanner's first line ends with `-> URL`).
 
 ## Storefront usage
 
@@ -127,6 +134,10 @@ already different.
 ## Tests
 
 - Unit tests: `./gradlew -p clients :storefront:test :gate-scanner:test`. They run against a
-  stub HTTP server, so no service is needed.
-- End-to-end tests with the real service:
-  [docs/E2E_CHECKLIST.md](../docs/E2E_CHECKLIST.md) and `bash scripts/run-e2e.sh`.
+  stub HTTP server, so no service is needed. `BaseUrlTest` checks which URL each client calls.
+- End-to-end tests against the deployed service: `./gradlew -p clients :e2e:cloudTest`, or
+  `bash scripts/run-e2e.sh --cloud` (also runs the Postman collection). They include E2E-13,
+  which starts two storefronts and three gate scanners as separate processes at the same time.
+- The same tests against a local service: `bash scripts/run-e2e.sh`. See
+  [docs/E2E_CHECKLIST.md](../docs/E2E_CHECKLIST.md).
+- `./gradlew -p clients build` skips the E2E tests, so it never writes to the cloud database.

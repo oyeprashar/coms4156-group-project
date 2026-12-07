@@ -5,7 +5,9 @@ package edu.columbia.coms4156.ticketing.integration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import edu.columbia.coms4156.ticketing.config.SeedDataRefresher;
 import edu.columbia.coms4156.ticketing.entity.EventEntity;
+import edu.columbia.coms4156.ticketing.entity.InventoryEntity;
 import edu.columbia.coms4156.ticketing.entity.ReservationStatus;
 import edu.columbia.coms4156.ticketing.pojo.ConfirmReservationRequest;
 import edu.columbia.coms4156.ticketing.pojo.ReservationRequest;
@@ -70,6 +72,7 @@ class PostgresIntegrationTest {
   @Autowired private ReservationService reservationService;
   @Autowired private TicketValidationService validationService;
   @Autowired private HoldExpiryService holdExpiryService;
+  @Autowired private SeedDataRefresher seedDataRefresher;
   @Autowired private EntityManager entityManager;
   @Autowired private TransactionTemplate transactionTemplate;
 
@@ -182,6 +185,56 @@ class PostgresIntegrationTest {
     assertEquals(
         availableAfterHold + 3,
         inventoryRepository.findById("evt_002").orElseThrow().getAvailableTickets());
+  }
+
+  // Scheduled seed refresh (SeedDataRefresher), as on a Cloud Run instance that has run for
+  // hours: a demo event that has already started is moved forward again, and its stock is
+  // topped up only below 100 tickets (boundary: 100 left = unchanged, 99 left = restocked).
+  // Sold tickets and existing reservations are kept.
+  @Test
+  void seedRefreshKeepsDemoEventUpcomingAndInStock() {
+    final long reservationsBefore = reservationRepository.count();
+    setDemoState("now() - interval '20 hours'", 500, 100);
+
+    seedDataRefresher.refresh();
+
+    Duration untilStart =
+        Duration.between(
+            OffsetDateTime.now(ZoneOffset.UTC),
+            eventRepository.findById("evt_gate_demo").orElseThrow().getStartTime());
+    assertTrue(
+        untilStart.compareTo(Duration.ofMinutes(119)) > 0
+            && untilStart.compareTo(Duration.ofMinutes(121)) < 0,
+        "a stale demo event should start two hours after the refresh, was " + untilStart);
+    InventoryEntity atThreshold = inventoryRepository.findById("evt_gate_demo").orElseThrow();
+    assertEquals(100, atThreshold.getAvailableTickets());
+    assertEquals(500, atThreshold.getTotalTickets());
+
+    setDemoState("now() + interval '2 hours'", 500, 99);
+    seedDataRefresher.refresh();
+
+    InventoryEntity restocked = inventoryRepository.findById("evt_gate_demo").orElseThrow();
+    assertEquals(500, restocked.getAvailableTickets());
+    assertEquals(401 + 500, restocked.getTotalTickets(), "the 401 sold tickets stay sold");
+    assertEquals(reservationsBefore, reservationRepository.count());
+  }
+
+  private void setDemoState(String startTimeSql, int total, int available) {
+    transactionTemplate.executeWithoutResult(
+        status -> {
+          entityManager
+              .createNativeQuery(
+                  "update events set start_time = " + startTimeSql
+                      + " where event_id = 'evt_gate_demo'")
+              .executeUpdate();
+          entityManager
+              .createNativeQuery(
+                  "update inventory set total_tickets = ?1, available_tickets = ?2"
+                      + " where event_id = 'evt_gate_demo'")
+              .setParameter(1, total)
+              .setParameter(2, available)
+              .executeUpdate();
+        });
   }
 
   private String redeem(String ticketId, String scanId, String scannerId) {

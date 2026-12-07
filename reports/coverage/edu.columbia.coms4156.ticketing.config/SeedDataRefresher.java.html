@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeedDataRefresher.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketing</a> &gt; <a href="index.source.html" class="el_package">edu.columbia.coms4156.ticketing.config</a> &gt; <span class="el_source">SeedDataRefresher.java</span></div><h1>SeedDataRefresher.java</h1><pre class="source lang-java linenums">/* AI Generated (Claude Code, Claude Opus 5.5) - reviewed by Aditya Unnikrishnan. */
+
+package edu.columbia.coms4156.ticketing.config;
+
+import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+/**
+ * Re-runs {@code db/seed.sql} on a schedule while the service is running.
+ *
+ * &lt;p&gt;The seed sets event start times relative to the time it runs, and restocks the demo event
+ * when it runs low. Spring loads it only at startup, but a Cloud Run instance can run for days, so
+ * without this job the demo event ({@code evt_gate_demo}, &quot;two hours from now&quot;) would start, then
+ * leave its entry window, and could no longer be bought or scanned. The seed is idempotent: it
+ * adds missing rows and moves start times forward, and never removes reservations or tickets.
+ *
+ * &lt;p&gt;The job is active only when the seed is loaded at startup ({@code SEED_DATABASE=always},
+ * as in the cloud deployment and CI). The interval is {@code ticketing.seed.refresh-interval}
+ * (environment variable {@code SEED_REFRESH_INTERVAL}, default one hour).
+ */
+@Component
+@EnableScheduling
+@ConditionalOnProperty(name = &quot;spring.sql.init.mode&quot;, havingValue = &quot;always&quot;)
+public class SeedDataRefresher {
+
+  /** Classpath location of the seed script. */
+  public static final String SEED_SCRIPT = &quot;db/seed.sql&quot;;
+
+<span class="fc" id="L36">  private static final Logger LOG = LoggerFactory.getLogger(SeedDataRefresher.class);</span>
+
+  private final DataSource dataSource;
+
+  /**
+   * Creates the job.
+   *
+   * @param dataSource database to seed
+   */
+<span class="fc" id="L45">  public SeedDataRefresher(DataSource dataSource) {</span>
+<span class="fc" id="L46">    this.dataSource = dataSource;</span>
+<span class="fc" id="L47">  }</span>
+
+  /** Runs the seed script; each run starts a fixed delay after the previous one finished. */
+  @Scheduled(
+      initialDelayString = &quot;${ticketing.seed.refresh-interval:PT1H}&quot;,
+      fixedDelayString = &quot;${ticketing.seed.refresh-interval:PT1H}&quot;)
+  public void refresh() {
+<span class="fc" id="L54">    ResourceDatabasePopulator populator =</span>
+        new ResourceDatabasePopulator(new ClassPathResource(SEED_SCRIPT));
+<span class="fc" id="L56">    populator.setSqlScriptEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L57">    populator.execute(dataSource);</span>
+<span class="fc" id="L58">    LOG.info(&quot;Refreshed seed data from {}&quot;, SEED_SCRIPT);</span>
+<span class="fc" id="L59">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

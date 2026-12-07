@@ -1,2 +1,4 @@
-E2E run: 2026-12-01T18:49:06Z against http://localhost:8080, commit 9ce8628
+E2E run: 2026-12-07T16:26:56Z against http://localhost:8080, commit caf67b7
+Client E2E tests: PASSED
+Postman collection (Newman): PASSED
 Result: PASSED

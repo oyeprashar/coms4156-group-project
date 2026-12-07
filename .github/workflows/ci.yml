@@ -6,6 +6,7 @@ name: Tests, coverage, and static analysis
 #   clients  - builds both client programs and runs their unit tests.
 #   e2e      - starts PostgreSQL and the service, then runs the Postman collection (Newman) and
 #              the client end-to-end tests against it.
+# The same E2E tests also run against the deployed Cloud Run service: see cloud-e2e.yml.
 # The e2e and clients jobs were added in the second iteration: AI Generated (Claude Code,
 # Claude Opus 5.5), reviewed by Aditya Unnikrishnan.
 
